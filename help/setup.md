@@ -32,7 +32,7 @@
 
 # Setting up the Orange Pi Zero 2W for the first time
 
-Use [Armbian Minimal/IOT image](https://www.armbian.com/orange-pi-zero-2w/) based on Debian 14 (Forky). Note that Debian 12 (Bookworm) was not working for me. The easiest way to flash the image in a SD card is using [`armbian-imager`](https://imager.armbian.com/).
+Use [Armbian Minimal/IOT image](https://www.armbian.com/orange-pi-zero-2w/) based on Debian 13 (Trixie). Note that Debian 12 (Bookworm) was not working for me. The easiest way to flash the image in a SD card is using [`armbian-imager`](https://imager.armbian.com/).
 
 Useful documentation:
 
@@ -193,8 +193,7 @@ Run in the Orange Pi as root:
 ```sh
 curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
 apt install nodejs
-npm uninstall -g corepack # Avoid using corepack because we want to control how pnpm is installed and upgraded
-npm update -g npm # Update npm to the latest version globally
+npm uninstall -g corepack # Prevent automatic installation of pnpm when executing zigbee2mqtt/update.sh if not found in the PATH
 ```
 
 ## Security
@@ -261,13 +260,18 @@ Add in  `/home/zhome/.profile`:
 ```sh
 export ZIGBEE2MQTT_DATA=/home/zhome/zigbee2mqtt-rw/data
 export PNPM_HOME=/app/pnpm
+export npm_package_config_node_gyp_devdir=/app/pnpm/node-gyp # cache location for node-gyp
+export npm_config_cache=/app/pnpm/build-cache # cache location for prebuild-install
 ```
 
 Create `/home/zhome/.ssh/environment` with rights `chmod 600 /home/zhome/.ssh/environment` and add:
 
 ```conf
+PATH=/app/pnpm/bin:/usr/local/bin:/usr/bin:/bin
 ZIGBEE2MQTT_DATA=/home/zhome/zigbee2mqtt-rw/data
 PNPM_HOME=/app/pnpm
+npm_package_config_node_gyp_devdir=/app/pnpm/node-gyp
+npm_config_cache=/app/pnpm/build-cache
 ```
 
 To be able to use `~/.ssh/environment`, create or edit `/etc/ssh/sshd_config.d/zhome.conf` setting `PermitUserEnvironment yes`.
@@ -276,11 +280,11 @@ Then reboot the Orange Pi, reconnect and check that the new variables are in the
 
 ## Install `pnpm`
 
+Ensure that `PNPM_HOME=/app/pnpm` is present in the enviornment variables.
+
 Run in the Orange Pi:
 
 ```sh
-sudo npm install -g pnpm # Install pnpm globally
-
 sudo mount -o remount,rw /app
 cd /app
 
@@ -288,15 +292,13 @@ sudo mkdir pnpm
 sudo chown zhome:zhome pnpm
 cd pnpm
 mkdir store cache state global bin node-gyp build-cache
-export PATH=$PATH:/app/pnpm # this prevents pnpm from complaining that the bin directory (which is $PNPM_HOME when the variable exists) is not in the PATH, although we do not need it in the PATH because we are not going to install global packages
-pnpm config set store-dir /app/pnpm/store --global
-pnpm config set cache-dir /app/pnpm/cache --global
-pnpm config set state-dir /app/pnpm/state --global
-pnpm config set global-dir /app/pnpm/global --global
-pnpm config set devdir /app/pnpm/node-gyp --global # cache location for node-gyp
-pnpm config set cache /app/pnpm/build-cache --global  # cache location for prebuild-install
-pnpm config set global-bin-dir /app/pnpm/bin --global
-
+curl -fsSL https://get.pnpm.io | sh -
+# The install modifies .bashrc to include pnpm in the PATH. Log out and log back in so that pnpm is actually present in the PATH.
+pnpm config set --global store-dir /app/pnpm/store
+pnpm config set --global cache-dir /app/pnpm/cache
+pnpm config set --global state-dir /app/pnpm/state
+pnpm config set --global global-dir /app/pnpm/global
+pnpm config set --global global-bin-dir /app/pnpm/bin
 sudo mount -o remount,ro /app
 ```
 
@@ -465,7 +467,6 @@ rm /var/log/apt/eipp.log.xz # ??
 rm /var/backups/*
 rm /var/log/armbian-hardware-monitor.log
 
-rm -rf /root/.npm # clean cached files
 rm -rf /root/.local/share/mc
 rm -rf /root/.cache/mc
 rm /root/.lesshst
@@ -495,12 +496,14 @@ Run in the Orange Pi as root:
 ```sh
 apt update
 apt upgrade
-
 reboot
-
 apt autoremove --purge
-# If NodeJs was upgraded, remove corepack and upgrade also `npm`.
-sudo npm update -g
+```
+
+Run as `zhome`` user:
+
+```sh
+pnpm self-update
 ```
 
 Enable OverlayFS again, doing some [cleaning](#cleaning) before restarting.
