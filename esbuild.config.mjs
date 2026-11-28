@@ -46,7 +46,6 @@ await esbuild.build({
   tsconfig: 'tsconfig.build.json',
   external: [
     'debounce',
-    'express-static-gzip',
     'bindings',
   ],
   plugins: [zigbee2mqttDist, externalizeBetterSqlite3],

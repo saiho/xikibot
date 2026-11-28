@@ -28,7 +28,6 @@
 	"dependencies": {
 		"better-sqlite3": "^12.11.1",
 		"debounce": "^3.0.0",
-		"express-static-gzip": "^3.0.1",
 		"sunrise-sunset-js": "^2.2.1",
 		"valibot": "^1.4.2"
 	},
