@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import {
-  _getStandardProps,
+  _standardSchema,
   type BaseIssue,
   type BaseSchema,
   check,
@@ -121,7 +121,7 @@ export function optional(
   wrapped: BaseSchema<unknown, unknown, BaseIssue<unknown>>,
   default_?: unknown,
 ): CustomOptionalSchema<BaseSchema<unknown, unknown, BaseIssue<unknown>>, unknown> {
-  return {
+  return _standardSchema({
     'kind': 'schema',
     'type': 'optional',
     'reference': optional,
@@ -129,16 +129,13 @@ export function optional(
     'async': false,
     wrapped,
     'default': default_,
-    get '~standard'() {
-      return _getStandardProps(this);
-    },
     '~run'(dataset, config) {
       if (dataset.value === null || dataset.value === undefined || dataset.value === default_) {
         return ({ typed: true, value: default_ });
       }
       return this.wrapped['~run'](dataset, config);
     },
-  };
+  });
 }
 
 // nonBlank is necessary because toNumber converts '' or ' ' to 0
