@@ -40,7 +40,7 @@ export function initComponents(): Component[] {
     { name: 'Luz baño arriba', location: 'Baño arriba' });
   const buttonFanBathroomUpstairs = new ButtonComponent(
     { name: 'Botón ventilador baño arriba', location: 'Baño arriba' });
-  const shutterBedroom = new ShutterComponent(
+  const shutterRedBedroom = new ShutterComponent(
     { name: 'Persiana habitación roja', location: 'Habitación 🔴' });
   const shutterGarage = new ShutterComponent(
     { name: 'Persiana garaje', location: 'Garaje' });
@@ -52,10 +52,10 @@ export function initComponents(): Component[] {
     { name: 'Sensor temperatura exterior', location: 'Exterior', persistentId: 105 });
   const sensorTemperatureBathroomUpstairs = new TemperatureHumiditySensorComponent(
     { name: 'Sensor temperatura baño arriba', location: 'Baño arriba', persistentId: 106 });
-  const sensorTemperatureOrangeRoom = new TemperatureHumiditySensorComponent(
-    { name: 'Sensor temperatura habitación roja', location: 'Habitación 🔴', persistentId: 107 });
   const sensorTemperatureLivingRoom = new TemperatureHumiditySensorComponent(
     { name: 'Sensor temperatura salón', location: 'Salón', persistentId: 108 });
+  const sensorTemperatureGreenRoom = new TemperatureHumiditySensorComponent(
+    { name: 'Sensor temperatura habitación verde', location: 'Habitación 🟢', persistentId: 109 });
   const socket1 = new SocketComponent(
      { name: 'Enchufe 1' });
   const socket4 = new SocketComponent(
@@ -134,8 +134,8 @@ export function initComponents(): Component[] {
     { scheduled: 'atFixedTime', hour: 0, minute: 0 });
 
   addScheduledTrigger(
-    'shutterBedroom [sunrise]',
-    () => shutterBedroom.open(),
+    'shutterRedBedroom [sunrise]',
+    () => shutterRedBedroom.open(),
     { scheduled: 'beforeSunrise', minutes: 30 });
 
   addScheduledTrigger(
@@ -156,7 +156,7 @@ export function initComponents(): Component[] {
         sensorTemperaturePenthouse,
         sensorTemperatureOutside,
         sensorTemperatureBathroomUpstairs,
-        sensorTemperatureOrangeRoom,
+        sensorTemperatureGreenRoom,
         sensorTemperatureLivingRoom,
       );
       await storeFanState(fanToiletDownstairs, fanBathroomUpstairs);
