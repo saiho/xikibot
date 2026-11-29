@@ -1,11 +1,10 @@
-import type Logger from 'zigbee2mqtt/util/logger';
-
 import { vi } from 'vitest';
+import type Device from 'zigbee2mqtt/model/device';
+import type Logger from 'zigbee2mqtt/util/logger';
 import * as Settings from 'zigbee2mqtt/util/settings';
-import Device from 'zigbee2mqtt/model/device';
+import { xikibotInstance } from '../../src/global';
 import { XikibotExtension } from '../../src/xikibot';
 import { nonPartial } from './test-util';
-import { xikibotInstance } from '../../src/global';
 
 const settingsMock: Partial<typeof Settings> = {
   get: () => Settings.defaults as any,

@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
 import { isISO8601 } from 'validator';
-import supertest from 'supertest';
+import type supertest from 'supertest';
 import { xikibotInstance } from '../../src/global';
 
 /**
@@ -49,7 +49,7 @@ export function equalTime(time1: Date | string | undefined, time2: Date | string
   if (typeof time1 === 'string') {
     time1 = new Date(time1);
   }
-  if (time2 instanceof Array) {
+  if (Array.isArray(time2)) {
     const [hours, minutes, seconds] = time2;
     return time1.getHours() === hours && time1.getMinutes() === minutes && time1.getSeconds() === seconds;
   }

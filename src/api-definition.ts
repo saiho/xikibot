@@ -1,6 +1,6 @@
 import {
-  BaseIssue,
-  BaseSchema,
+  type BaseIssue,
+  type BaseSchema,
   maxValue,
   minValue,
   pipe,

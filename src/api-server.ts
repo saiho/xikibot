@@ -1,10 +1,9 @@
-import { createServer, IncomingMessage, ServerResponse } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { URL } from 'node:url';
-import { BaseIssue, BaseSchema, ErrorMessage, isValiError, ObjectEntries, parse, StrictObjectIssue, StrictObjectSchema } from 'valibot';
-import { API_PORT } from './global';
+import { type BaseIssue, type BaseSchema, type ErrorMessage, isValiError, type ObjectEntries, parse, type StrictObjectIssue, type StrictObjectSchema } from 'valibot';
 import { API } from './api-definition';
-import { logDebug, logError, logWarning } from './util';
-import { getTriggers } from './trigger';
+import { checkComponents } from './component.common';
+import { API_PORT } from './global';
 import {
   checkDbIntegrity,
   getComponentHistory,
@@ -13,7 +12,8 @@ import {
   getFanState,
   getTemperatureHumidity,
 } from './storage';
-import { checkComponents } from './component.common';
+import { getTriggers } from './trigger';
+import { logDebug, logError, logWarning } from './util';
 
 /* eslint-disable no-var */
 
@@ -105,7 +105,7 @@ function onRequest(request: IncomingMessage, response: ServerResponse): void {
 
 function extractURLSearchParams<T>(urlParams: URLSearchParams, urlParamsSchema: BaseSchema<unknown, T, BaseIssue<unknown>> & StrictObjectSchema<ObjectEntries, ErrorMessage<StrictObjectIssue> | undefined>): T {
   const urlParamsRecord: Record<string, unknown> = {};
-  urlParams.forEach((value, key) => urlParamsRecord[key] = value);
+  urlParams.forEach((value, key) => { urlParamsRecord[key] = value; });
   return parse(urlParamsSchema, urlParamsRecord, { abortEarly: true });
 }
 

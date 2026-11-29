@@ -7,8 +7,7 @@
 	},
 	"packageManager": "pnpm@12.23.0",
 	"devDependencies": {
-		"@eslint/js": "^10.0.1",
-		"@stylistic/eslint-plugin": "^6.0.1",
+		"@biomejs/biome": "^2.6.9",
 		"@types/better-sqlite3": "^9.6.0",
 		"@types/node": "^24.19.4",
 		"@types/serve-static": "^2.2.0",
@@ -16,12 +15,10 @@
 		"@types/tmp": "^0.2.6",
 		"@types/validator": "^13.15.11",
 		"esbuild": "^0.28.2",
-		"eslint": "^10.16.0",
 		"globals": "^17.14.0",
 		"supertest": "^7.3.2",
 		"tmp": "^0.2.7",
 		"typescript": "^7.0.2",
-		"typescript-eslint": "^8.74.0",
 		"validator": "^13.15.35",
 		"vite-tsconfig-paths": "^6.1.1",
 		"vitest": "^5.1.2"
@@ -33,10 +30,11 @@
 		"valibot": "^1.5.0"
 	},
 	"scripts": {
-		"build": "eslint && packages/zigbee2mqtt/node_modules/typescript/bin/tsc -p packages/zigbee2mqtt/tsconfig.json && tsc && vitest run --config ./vitest.config.mts && node esbuild.config.mjs --prod",
+		"build": "biome lint && packages/zigbee2mqtt/node_modules/typescript/bin/tsc -p packages/zigbee2mqtt/tsconfig.json && tsc && vitest run --config ./vitest.config.mts && node esbuild.config.mjs --prod",
 		"build-dev": "packages/zigbee2mqtt/node_modules/typescript/bin/tsc -p packages/zigbee2mqtt/tsconfig.json && tsc && node esbuild.config.mjs",
-		"lint": "eslint",
-		"publish": "eslint && packages/zigbee2mqtt/node_modules/typescript/bin/tsc -p packages/zigbee2mqtt/tsconfig.json && tsc && vitest run --config ./vitest.config.mts && node esbuild.config.mjs --prod && node scripts/publish.mjs",
+		"lint": "biome lint",
+		"lint-fix": "biome lint --write",
+		"publish": "biome lint && packages/zigbee2mqtt/node_modules/typescript/bin/tsc -p packages/zigbee2mqtt/tsconfig.json && tsc && vitest run --config ./vitest.config.mts && node esbuild.config.mjs --prod && node scripts/publish.mjs",
 		"publish-dev": "packages/zigbee2mqtt/node_modules/typescript/bin/tsc -p packages/zigbee2mqtt/tsconfig.json && tsc && node esbuild.config.mjs && node scripts/publish.mjs",
 		"test": "vitest run --config ./vitest.config.mts"
 	}

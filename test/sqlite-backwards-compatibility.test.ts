@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { expectNoErrorLogged } from './common/test-util';
-import { checkDbIntegrity, getTemperatureHumidity, initDb, storeTemperatureHumidity } from '../src/storage';
 import { TemperatureHumiditySensorComponent } from '../src/component.common';
+import { checkDbIntegrity, getTemperatureHumidity, initDb, storeTemperatureHumidity } from '../src/storage';
 import { DB_ASSET, prepareTestDb } from './common/global.mock';
+import { expectNoErrorLogged } from './common/test-util';
 import { XikibotExtensionMock } from './common/xikibot.mock';
 
 describe('Backwards compatibility Sqlite', () => {

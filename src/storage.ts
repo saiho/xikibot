@@ -1,9 +1,9 @@
 import Database from 'better-sqlite3';
 import debounce from 'debounce';
+import type { FanStateParams, Pagination, TemperatureHumidityParams } from './api-definition';
+import { Component, ComponentPresence, SwitchComponent, SwitchExclusive2ChannelComponent, type TemperatureHumiditySensorComponent } from './component.common';
 import { CLOSE_DB_DEBOUNCE_TIME, DB_FILENAME, DB_VACUUM_WRITE_FREQUENCY } from './global';
-import { FanStateParams, Pagination, TemperatureHumidityParams } from './api-definition';
 import { logDebug, logError, logInfo, runCommandAsync } from './util';
-import { Component, ComponentPresence, SwitchComponent, SwitchExclusive2ChannelComponent, TemperatureHumiditySensorComponent } from './component.common';
 
 export interface TemperatureHumidityRecord {
   persistentId: number;
@@ -329,7 +329,7 @@ async function writeAsync<P extends Record<keyof P, ParameterType> | ParameterTy
     await openDbWriteAsync();
     logDebugStatementExecution(statementSource, parameters);
     const statement = db!.prepare(statementSource);
-    parameters.forEach(parametersRun => statement.run(parametersRun));
+    parameters.forEach(parametersRun => { statement.run(parametersRun); });
     if (++vacuumWriteCount >= DB_VACUUM_WRITE_FREQUENCY) {
       vacuum();
     }
@@ -355,8 +355,7 @@ function logDebugStatementExecution(statementSource: string, parameters?: unknow
   });
 }
 
-// reserved for future use
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// biome-ignore lint/correctness/noUnusedVariables: reserved for future use
 function queryOne<R>(select: string, where?: Condition): R | undefined {
   return readOneSync<R>(
     where?.defined
@@ -391,7 +390,7 @@ abstract class Condition {
   public abstract get parameters(): ParameterType[];
 
   public get defined(): boolean {
-    return this.expression != '';
+    return this.expression !== '';
   }
 }
 

@@ -1,12 +1,12 @@
 import { spawn } from 'node:child_process';
 import {
   _getStandardProps,
-  BaseIssue,
-  BaseSchema,
+  type BaseIssue,
+  type BaseSchema,
   check,
-  InferInput,
-  InferIssue,
-  InferOutput,
+  type InferInput,
+  type InferIssue,
+  type InferOutput,
   integer,
   isValiError,
   never as neverInput,

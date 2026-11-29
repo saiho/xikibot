@@ -72,7 +72,7 @@ export function prepareTestDb(assetOrInitialData?: string | { statementSource: s
     if (initialData) {
       for (const { statementSource, records } of initialData) {
         const statement = db.prepare(statementSource);
-        records.forEach(record => statement.run(record));
+        records.forEach(record => { statement.run(record); });
       }
     }
 

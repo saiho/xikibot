@@ -1,11 +1,11 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { InferInput } from 'valibot';
 import supertest from 'supertest';
-import { API_PORT } from '../src/global';
-import { startAPIServer, stopAPIServer } from '../src/api-server';
+import type { InferInput } from 'valibot';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { API } from '../src/api-definition';
-import { convertDatesToEpoch, expectBadRequestJsonResponse, expectNoErrorLogged, expectOkJsonResponse, expectWarningLogged } from './common/test-util';
+import { startAPIServer, stopAPIServer } from '../src/api-server';
+import { API_PORT } from '../src/global';
 import { prepareTestDb } from './common/global.mock';
+import { convertDatesToEpoch, expectBadRequestJsonResponse, expectNoErrorLogged, expectOkJsonResponse, expectWarningLogged } from './common/test-util';
 
 type TemperatureHumidityUrlParams = Partial<InferInput<typeof API['GET_TEMPERATURE_HUMIDITY']['urlParamsSchema']>>;
 
