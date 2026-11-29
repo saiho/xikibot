@@ -1,4 +1,4 @@
-import { getSunrise, getSunset } from 'sunrise-sunset-js';
+import * as SunCalc from 'suncalc';
 import { LATITUDE, LONGITUDE } from './global';
 
 export interface Delay {
@@ -98,25 +98,25 @@ function calculateNextExecution(schedule: Schedule): Date {
         when.setHours(schedule.hour, schedule.minute ?? 0, schedule.second ?? 0, 0);
         break;
       case 'atSunrise':
-        when = getSunrise(LATITUDE, LONGITUDE, since)!;
+        when = SunCalc.getTimes(since, LATITUDE, LONGITUDE).sunrise!;
         break;
       case 'beforeSunrise':
-        when = getSunrise(LATITUDE, LONGITUDE, since)!;
+        when = SunCalc.getTimes(since, LATITUDE, LONGITUDE).sunrise!;
         when.setSeconds(when.getSeconds() - totalSeconds(schedule));
         break;
       case 'afterSunrise':
-        when = getSunrise(LATITUDE, LONGITUDE, since)!;
+        when = SunCalc.getTimes(since, LATITUDE, LONGITUDE).sunrise!;
         when.setSeconds(when.getSeconds() + totalSeconds(schedule));
         break;
       case 'atSunset':
-        when = getSunset(LATITUDE, LONGITUDE, since)!;
+        when = SunCalc.getTimes(since, LATITUDE, LONGITUDE).sunset!;
         break;
       case 'beforeSunset':
-        when = getSunset(LATITUDE, LONGITUDE, since)!;
+        when = SunCalc.getTimes(since, LATITUDE, LONGITUDE).sunset!;
         when.setSeconds(when.getSeconds() - totalSeconds(schedule));
         break;
       case 'afterSunset':
-        when = getSunset(LATITUDE, LONGITUDE, since)!;
+        when = SunCalc.getTimes(since, LATITUDE, LONGITUDE).sunset!;
         when.setSeconds(when.getSeconds() + totalSeconds(schedule));
         break;
       case 'every':
