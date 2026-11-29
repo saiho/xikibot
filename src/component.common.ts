@@ -1,6 +1,6 @@
 import { CH1, CH2, xikibotInstance } from './global';
 import { updateComponentHistory } from './storage';
-import { addDelayedTrigger, clearTriggers, Delay } from './trigger';
+import { addDelayedTrigger, clearTriggers, type Delay } from './trigger';
 
 export type StateType = SwitchState | SwitchExclusive2ChannelState | ButtonState | ShutterState | TemperatureHumiditySensorSate;
 

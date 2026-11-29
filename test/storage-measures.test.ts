@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { expectNoErrorLogged } from './common/test-util';
+import type { FanStateParams, TemperatureHumidityParams } from '../src/api-definition';
+import { SwitchComponent, SwitchExclusive2ChannelComponent, TemperatureHumiditySensorComponent } from '../src/component.common';
 import { DB_VACUUM_WRITE_FREQUENCY, FAN_TOILET_CHANNEL_LEVEL, LOG_NAMESPACE, xikibotInstance } from '../src/global';
 import * as storage from '../src/storage';
 import { getFanState, getTemperatureHumidity, storeFanState, storeTemperatureHumidity } from '../src/storage';
-import { SwitchComponent, SwitchExclusive2ChannelComponent, TemperatureHumiditySensorComponent } from '../src/component.common';
-import { XikibotExtensionMock } from './common/xikibot.mock';
-import { FanStateParams, TemperatureHumidityParams } from '../src/api-definition';
 import { prepareTestDb } from './common/global.mock';
+import { expectNoErrorLogged } from './common/test-util';
+import { XikibotExtensionMock } from './common/xikibot.mock';
 
 const temperatureHumidityParams: TemperatureHumidityParams = { order: 'measureDate ASC', pageLimit: 40 };
 const fanStateParams: FanStateParams = { order: 'measureDate ASC', pageLimit: 40 };
@@ -213,7 +213,7 @@ describe('Storage of measures', () => {
     const sensor1 = new TemperatureHumiditySensorComponent({ name: 'Sensor 1', persistentId: 501 });
     XikibotExtensionMock.setDeviceState(sensor1.name, { temperature: 8.12, humidity: 21.67 });
 
-    let writeCount;
+    let writeCount: number;
     for (writeCount = 0; writeCount <= DB_VACUUM_WRITE_FREQUENCY && vacuumCalledCount === 0; writeCount++) {
       await storeTemperatureHumidity(sensor1);
     }

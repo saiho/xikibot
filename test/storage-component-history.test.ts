@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getComponentHistory, getCurrentComponent, updateComponentHistory } from '../src/storage';
 import { Component, ComponentPresence, SwitchComponent, TemperatureHumiditySensorComponent } from '../src/component.common';
-import { XikibotExtensionMock } from './common/xikibot.mock';
+import { getComponentHistory, getCurrentComponent, updateComponentHistory } from '../src/storage';
 import { prepareTestDb } from './common/global.mock';
+import { XikibotExtensionMock } from './common/xikibot.mock';
 
 describe('Storage of component history', () => {
   beforeEach(() => {

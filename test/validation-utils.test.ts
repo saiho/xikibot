@@ -1,12 +1,12 @@
-import { describe, expect, it } from 'vitest';
 import {
-  pipe,
-  strictObject,
-  number as numberInput,
   minValue,
+  number as numberInput,
+  pipe,
   safeParse,
+  strictObject,
   transform,
 } from 'valibot';
+import { describe, expect, it } from 'vitest';
 import { constant, optional } from '../src/util';
 
 describe('Validation utils', () => {

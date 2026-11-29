@@ -1,15 +1,15 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import supertest from 'supertest';
-import { API_PORT } from '../src/global';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import packageJson from '../package.json' with { type: 'json' };
 import { API } from '../src/api-definition';
 import { startAPIServer, stopAPIServer } from '../src/api-server';
-import * as trigger from '../src/trigger';
-import { addScheduledTrigger, clearTriggers, Schedule } from '../src/trigger';
 import { ComponentPresence, SwitchComponent, TemperatureHumiditySensorComponent } from '../src/component.common';
-import { equalTime, expectErrorLogged, expectInternalServerErrorJsonResponse, expectNoErrorLogged, expectNotFoundJsonResponse, expectOkJsonResponse, isIsoDateTime, isTodayDate } from './common/test-util';
+import { API_PORT } from '../src/global';
+import * as trigger from '../src/trigger';
+import { addScheduledTrigger, clearTriggers, type Schedule } from '../src/trigger';
 import { DB_ASSET, prepareTestDb } from './common/global.mock';
+import { equalTime, expectErrorLogged, expectInternalServerErrorJsonResponse, expectNoErrorLogged, expectNotFoundJsonResponse, expectOkJsonResponse, isIsoDateTime, isTodayDate } from './common/test-util';
 import { XikibotExtensionMock } from './common/xikibot.mock';
-import packageJson from '../package.json' with { type: 'json' };
 
 const apiServer = supertest(`http://localhost:${API_PORT}`);
 

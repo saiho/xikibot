@@ -13,7 +13,7 @@ describe('Components', () => {
 
     const persistentIds = components
       .map(component => component.persistentId)
-      .filter(persistentId => persistentId != undefined);
+      .filter(persistentId => persistentId !== undefined);
 
     expect((new Set(persistentIds)).size).toBe(persistentIds.length);
   });

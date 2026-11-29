@@ -1,18 +1,16 @@
 import debounce from 'debounce';
 import {
   ButtonComponent,
-  ButtonState,
+  type ButtonState,
   Component,
   ShutterComponent,
   SocketComponent,
-  SocketState,
+  type SocketState,
   SwitchComponent,
   SwitchExclusive2ChannelComponent,
-  SwitchState,
+  type SwitchState,
   TemperatureHumiditySensorComponent,
 } from './component.common';
-import { addDelayedTrigger, addScheduledTrigger } from './trigger';
-import { storeFanState, storeTemperatureHumidity } from './storage';
 import {
   FAN_TOILET_CHANNEL_LEVEL,
   FAN_TOILET_DOWNSTAIRS_FULL_SPEED,
@@ -22,6 +20,8 @@ import {
   QUIET_SINCE,
   QUIET_UNTIL,
 } from './global';
+import { storeFanState, storeTemperatureHumidity } from './storage';
+import { addDelayedTrigger, addScheduledTrigger } from './trigger';
 
 export function initComponents(): Component[] {
   Component.ALL_COMPONENTS.length = 0;

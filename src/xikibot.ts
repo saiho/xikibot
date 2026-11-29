@@ -1,15 +1,16 @@
+/** biome-ignore-all lint/correctness/noUnusedFunctionParameters: the parameters of the constructor are provided by Zigbee2MQTT, but some are not used */
+
 /// <reference types='../packages/zigbee2mqtt/lib/types/types.d.ts' />
 
-import type * as Settings from 'zigbee2mqtt/util/settings';
 import type Logger from 'zigbee2mqtt/util/logger';
-
+import type * as Settings from 'zigbee2mqtt/util/settings';
 import utils from 'zigbee2mqtt/util/utils';
-import { Component } from './component.common';
-import { initComponents } from './component';
-import { clearTriggers, runTriggers } from './trigger';
 import { startAPIServer, stopAPIServer } from './api-server';
-import { closeDb, initDb } from './storage';
+import { initComponents } from './component';
+import type { Component } from './component.common';
 import { setXikibotInstance } from './global';
+import { closeDb, initDb } from './storage';
+import { clearTriggers, runTriggers } from './trigger';
 
 export class XikibotExtension {
   private readonly mqttBaseTopic: string;
