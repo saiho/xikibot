@@ -191,9 +191,9 @@ importers:
       debounce:
         specifier: ^3.0.0
         version: 3.0.0
-      sunrise-sunset-js:
-        specifier: ^3.3.1
-        version: 3.3.1
+      suncalc:
+        specifier: ^2.1.4
+        version: 2.1.4
       valibot:
         specifier: ^1.5.0
         version: 1.5.0(typescript@7.0.2)
@@ -1602,9 +1602,8 @@ packages:
   string_decoder@1.4.0:
     resolution: {integrity: sha512-r8azg21Y67ckRmeG0hHol5CeDXMs4ZFkFT6eXMO39hX7khvJcopBcYTCeWZ0rQXkMoPh8lVdbjmsOMGL8krxRQ==}
 
-  sunrise-sunset-js@3.3.1:
-    resolution: {integrity: sha512-z52ifJ+LfeO7AnSWsGP7QNJ+d5Ge3xiyYWThpHrxDnUcP2uotT2qbZOoOBxX5zLkU5iwaSnNfEU0dzBROT3p/w==}
-    engines: {node: '>=22.0.0'}
+  suncalc@2.1.4:
+    resolution: {integrity: sha512-V7oSdbSezigEpbqnNWKujDlZaE/QA/0w5IbP/vXX+eIF+EtiE8e9BkSapsOFZc84jJkI3QlklYTWtMqzj9tZQg==}
 
   superagent@10.4.2:
     resolution: {integrity: sha512-u+PFV+VKiAKKzJqnCvveNya3N+pR/8jUZs/ek6jRfE41fpSCNdFY61L7NYmSgB6I9TTFM50ywoPXRKgw2k3wKw==}
@@ -2956,7 +2955,7 @@ snapshots:
     dependencies:
       safe-buffer: 5.2.1
 
-  sunrise-sunset-js@3.3.1: {}
+  suncalc@2.1.4: {}
 
   superagent@10.4.2(supports-color@7.2.0):
     dependencies:
