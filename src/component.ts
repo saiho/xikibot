@@ -131,7 +131,12 @@ export function initComponents(): Component[] {
   addScheduledTrigger(
     'socket1 [off]',
     () => socket1.switchOff(),
-    { scheduled: 'atFixedTime', hour: 0, minute: 0 });
+    { scheduled: 'atFixedTime', hour: 23, minute: 0 });
+
+  addScheduledTrigger(
+    'shutterRedBedroom [sunset]',
+    () => shutterRedBedroom.close(),
+    { scheduled: 'afterSunset', minutes: 30 });
 
   addScheduledTrigger(
     'shutterRedBedroom [sunrise]',
