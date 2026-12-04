@@ -1,4 +1,5 @@
 import { CH1, CH2, xikibotInstance } from './global';
+// biome-ignore lint/suspicious/noImportCycles: cannot find a way to avoid the cycle
 import { updateComponentHistory } from './storage';
 import { addDelayedTrigger, clearTriggers, type Delay } from './trigger';
 
@@ -29,10 +30,10 @@ export interface ComponentInfo {
 }
 
 export enum ComponentPresence {
-  removed = 0,
-  active = 1,
-  notFound = 2,
-  disabled = 3,
+  Removed = 0,
+  Active = 1,
+  NotFound = 2,
+  Disabled = 3,
 }
 
 export abstract class Component<T extends StateType = StateType> implements ComponentInfo {
@@ -41,18 +42,20 @@ export abstract class Component<T extends StateType = StateType> implements Comp
   public readonly name: string;
   public readonly persistentId?: number;
   public readonly location?: string | string[];
+  public readonly stateParser: new (payload: string | KeyValue | null) => T;
 
   public onChange?(state: T): void;
 
   private previousPresence: ComponentPresence | null = null;
 
-  constructor(
+  public constructor(
     info: ComponentInfo,
-    public readonly stateParser: new (payload: string | KeyValue | null) => T,
+    stateParser: new (payload: string | KeyValue | null) => T,
   ) {
     this.name = info.name;
     this.persistentId = info.persistentId;
     this.location = info.location;
+    this.stateParser = stateParser;
 
     Component.ALL_COMPONENTS.push(this);
   }
@@ -62,16 +65,16 @@ export abstract class Component<T extends StateType = StateType> implements Comp
   }
 
   public get active(): boolean {
-    return this.getPresence() === ComponentPresence.active;
+    return this.getPresence() === ComponentPresence.Active;
   }
 
   public getPresence(): ComponentPresence {
     const device = xikibotInstance!.getDevice(this.name);
     const presence = device
       ? device.options.disabled === true
-        ? ComponentPresence.disabled
-        : ComponentPresence.active
-      : ComponentPresence.notFound;
+        ? ComponentPresence.Disabled
+        : ComponentPresence.Active
+      : ComponentPresence.NotFound;
 
     if (this.previousPresence !== presence) {
       if (this.previousPresence != null) {
@@ -99,13 +102,13 @@ export class SwitchState {
     return this.state === 'OFF';
   }
 
-  constructor(payload: string | KeyValue | null) {
+  public constructor(payload: string | KeyValue | null) {
     this.state = parseIfString(payload)?.state?.toUpperCase();
   }
 }
 
 export class SwitchComponent extends Component<SwitchState> {
-  constructor(info: ComponentInfo) {
+  public constructor(info: ComponentInfo) {
     super(info, SwitchState);
   }
 
@@ -174,7 +177,7 @@ export class SwitchExclusive2ChannelState {
     return this[channel] === 'OFF';
   }
 
-  constructor(payload: string | KeyValue | null) {
+  public constructor(payload: string | KeyValue | null) {
     const payloadObj = parseIfString(payload);
     this[CH1] = payloadObj?.[CH1]?.toUpperCase();
     this[CH2] = payloadObj?.[CH2]?.toUpperCase();
@@ -185,7 +188,7 @@ export class SwitchExclusive2ChannelComponent extends Component<SwitchExclusive2
   private static readonly PAYLOAD_OFF = { [CH1]: 'OFF', [CH2]: 'OFF' };
   private readonly levelChannel: Map<number, Channels2Type>;
 
-  constructor(info: ComponentInfo & { channelLevel: Record<Channels2Type, number> }) {
+  public constructor(info: ComponentInfo & { channelLevel: Record<Channels2Type, number> }) {
     super(info, SwitchExclusive2ChannelState);
     this.levelChannel = new Map(Object.entries(info.channelLevel)
       .sort(([, levelA], [, levelB]) => levelB - levelA) // Reverse order
@@ -274,13 +277,13 @@ export class ButtonState {
       || this.action === 'hold';
   }
 
-  constructor(payload: string | KeyValue | null) {
+  public constructor(payload: string | KeyValue | null) {
     this.action = parseIfString(payload)?.action?.toLowerCase();
   }
 }
 
 export class ButtonComponent extends Component<ButtonState> {
-  constructor(info: ComponentInfo) {
+  public constructor(info: ComponentInfo) {
     super(info, ButtonState);
   }
 }
@@ -301,7 +304,7 @@ export class ShutterState {
     return Number.isNaN(this._position) ? null : this._position;
   }
 
-  constructor(payload: string | KeyValue | null) {
+  public constructor(payload: string | KeyValue | null) {
     const payloadObj = parseIfString(payload);
     this.state = payloadObj?.state?.toUpperCase();
     this._position = payloadObj?.position;
@@ -309,7 +312,7 @@ export class ShutterState {
 }
 
 export class ShutterComponent extends Component<ShutterState> {
-  constructor(info: ComponentInfo) {
+  public constructor(info: ComponentInfo) {
     super(info, ShutterState);
   }
 
@@ -342,7 +345,7 @@ export class TemperatureHumiditySensorSate {
     return this._humidity;
   }
 
-  constructor(payload: string | KeyValue | null) {
+  public constructor(payload: string | KeyValue | null) {
     const payloadObj = parseIfString(payload);
     this._temperature = payloadObj?.temperature ?? null;
     this._humidity = payloadObj?.humidity ?? null;
@@ -350,11 +353,11 @@ export class TemperatureHumiditySensorSate {
 }
 
 export class TemperatureHumiditySensorComponent extends Component<TemperatureHumiditySensorSate> {
-  constructor(info: ComponentInfo) {
+  public constructor(info: ComponentInfo) {
     super(info, TemperatureHumiditySensorSate);
   }
 
-  getTemperatureHumidity(): TemperatureHumiditySensorSate {
+  public getTemperatureHumidity(): TemperatureHumiditySensorSate {
     return this.getState();
   }
 }
@@ -363,7 +366,7 @@ export class SocketState extends SwitchState {
 }
 
 export class SocketComponent extends Component<SocketState> implements SwitchComponent {
-  constructor(info: ComponentInfo) {
+  public constructor(info: ComponentInfo) {
     super(info, SocketState);
   }
 
@@ -384,7 +387,5 @@ function parseIfString(payload: string | KeyValue | null): KeyValue | null {
   if (typeof payload === 'string') {
     return JSON.parse(payload);
   }
-  else {
-    return payload;
-  }
+  return payload;
 }

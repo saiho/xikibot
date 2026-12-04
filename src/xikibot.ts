@@ -5,7 +5,7 @@
 import type Logger from 'zigbee2mqtt/util/logger';
 import type * as Settings from 'zigbee2mqtt/util/settings';
 import utils from 'zigbee2mqtt/util/utils';
-import { startAPIServer, stopAPIServer } from './api-server';
+import { startApiServer, stopApiServer } from './api-server';
 import { initComponents } from './component';
 import type { Component } from './component.common';
 import { setXikibotInstance } from './global';
@@ -44,7 +44,7 @@ export class XikibotExtension {
     }
     this.logger.info('Start XIKIBOT');
     await initDb();
-    startAPIServer();
+    startApiServer();
     this.started = true;
 
     this.eventBus.onMQTTMessagePublished(this, (data: eventdata.MQTTMessagePublished) => {
@@ -59,7 +59,7 @@ export class XikibotExtension {
 
   public async stop(): Promise<void> {
     clearTriggers();
-    await stopAPIServer();
+    await stopApiServer();
     await closeDb();
     this.eventBus.removeListeners(this);
     this.started = false;

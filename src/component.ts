@@ -57,9 +57,9 @@ export function initComponents(): Component[] {
   const sensorTemperatureGreenRoom = new TemperatureHumiditySensorComponent(
     { name: 'Sensor temperatura habitación verde', location: 'Habitación 🟢', persistentId: 109 });
   const socket1 = new SocketComponent(
-     { name: 'Enchufe 1' });
+    { name: 'Enchufe 1' });
   const socket4 = new SocketComponent(
-     { name: 'Enchufe 4' });
+    { name: 'Enchufe 4' });
 
   lightToiletDownstairs.onChange = debounce((state: SwitchState) => {
     if (state.on && !isQuietTime()) {

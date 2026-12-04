@@ -20,10 +20,39 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended",
+      "preset": "all",
+      "complexity": {
+        "noExcessiveCognitiveComplexity": "off",
+        "noExcessiveLinesPerFunction": "off",
+      },
+      "correctness": {
+        "noNodejsModules": "off",
+        "useImportExtensions": "off"
+      },
+      "suspicious": {
+        "noEqualsToNull": "off"
+      },
       "style": {
+        "noEnum": "off",
+        "noExcessiveClassesPerFile": "off",
+        "noExcessiveLinesPerFile": "off",
+        "noIncrementDecrement": "off",
+        "noMagicNumbers": "off",
+        "noNestedTernary": "off",
         "noNonNullAssertion": "off",
-        "useTemplate": "off"
+        "noTernary": "off",
+        "useConsistentMemberAccessibility": {
+          "level": "on",
+          "options": {
+            "accessibility": "explicit"
+          }
+        },
+        "useDefaultSwitchClause": "off",
+        "useExportsLast": "off",
+        "useNumericSeparators": "off",
+        "useReactFunctionComponents": "off",
+        "useTemplate": "off",
+        "useThisInClassMethods": "off"
       }
     }
   },

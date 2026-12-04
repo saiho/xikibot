@@ -2,7 +2,7 @@ import supertest from 'supertest';
 import type { InferInput } from 'valibot';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { API } from '../src/api-definition';
-import { startAPIServer, stopAPIServer } from '../src/api-server';
+import { startApiServer, stopApiServer } from '../src/api-server';
 import { API_PORT } from '../src/global';
 import { prepareTestDb } from './common/global.mock';
 import { convertDatesToEpoch, expectBadRequestJsonResponse, expectNoErrorLogged, expectOkJsonResponse, expectWarningLogged } from './common/test-util';
@@ -28,11 +28,11 @@ describe('API Server (search)', () => {
       statementSource: 'INSERT INTO TemperatureHumidity (persistentId, measureDate, temperature, humidity) VALUES (:persistentId, :measureDate, :temperature, :humidity)',
       records: TEMPERATURE_HUMIDITY_DATA,
     }]);
-    startAPIServer();
+    startApiServer();
   });
 
   afterAll(async () => {
-    await stopAPIServer();
+    await stopApiServer();
   });
 
   it('Search temperature / humidity by date', async () => {
