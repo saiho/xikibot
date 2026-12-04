@@ -16,14 +16,14 @@ export interface Trigger {
   id: string;
   when: Date;
   schedule?: Schedule;
-  callback: () => void;
+  callback: () => (void | Promise<void>); // If an async function is specified, the trigger completes before the promise is resolved
 }
 
 let triggers: Trigger[] = [];
 
 export function addDelayedTrigger(
   id: string,
-  callback: () => void,
+  callback: () => (void | Promise<void>),
   delay: Delay,
   options?: { allowMultiple?: boolean; keepLatest?: boolean },
 ): void {
@@ -42,7 +42,7 @@ export function addDelayedTrigger(
 
 export function addScheduledTrigger(
   id: string,
-  callback: () => void,
+  callback: () => (void | Promise<void>),
   schedule: Schedule,
   allowMultiple?: boolean,
 ): void {
