@@ -1,6 +1,8 @@
-import { expect } from 'vitest';
-import { isISO8601 } from 'validator';
+/** biome-ignore-all lint/suspicious/noMisplacedAssertion: Utility functions meant to be used only in tests. */
+
 import type supertest from 'supertest';
+import { isISO8601 } from 'validator';
+import { expect } from 'vitest';
 import { xikibotInstance } from '../../src/global';
 
 /**
@@ -53,7 +55,7 @@ export function equalTime(time1: Date | string | undefined, time2: Date | string
     const [hours, minutes, seconds] = time2;
     return time1.getHours() === hours && time1.getMinutes() === minutes && time1.getSeconds() === seconds;
   }
-  else if (typeof time2 === 'string') {
+  if (typeof time2 === 'string') {
     time2 = new Date(time2);
   }
   return time1.toTimeString() === time2.toTimeString();
@@ -64,15 +66,15 @@ export function isTodayDate(date: Date | string | undefined): boolean {
 }
 
 export function expectNoErrorLogged(): void {
-  expect(xikibotInstance!.logger.error).toBeCalledTimes(0);
+  expect(xikibotInstance!.logger.error).toHaveBeenCalledTimes(0);
 }
 
 export function expectWarningLogged(times = 1): void {
-  expect(xikibotInstance!.logger.warning).toBeCalledTimes(times);
+  expect(xikibotInstance!.logger.warning).toHaveBeenCalledTimes(times);
 }
 
 export function expectErrorLogged(times = 1): void {
-  expect(xikibotInstance!.logger.error).toBeCalledTimes(times);
+  expect(xikibotInstance!.logger.error).toHaveBeenCalledTimes(times);
 }
 
 export function expectOkJsonResponse(response: supertest.Response): void {

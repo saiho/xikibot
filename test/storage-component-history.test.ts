@@ -27,14 +27,14 @@ describe('Storage of component history', () => {
         z2mDeviceId: '0x0000a71c',
         name: 'Temperature Sensor 1',
         sinceDate: time1,
-        presence: ComponentPresence.active,
+        presence: ComponentPresence.Active,
       },
       {
         persistentId: 502,
         z2mDeviceId: '0x0000a72c',
         name: 'Temperature Sensor 2',
         sinceDate: time1,
-        presence: ComponentPresence.active,
+        presence: ComponentPresence.Active,
       },
     ];
     expect(getComponentHistory()).toEqual(history);
@@ -50,7 +50,7 @@ describe('Storage of component history', () => {
       z2mDeviceId: '0x0000b001',
       name: 'Fan 1',
       sinceDate: time2,
-      presence: ComponentPresence.active,
+      presence: ComponentPresence.Active,
     });
     expect(getComponentHistory()).toEqual(history);
 
@@ -67,7 +67,7 @@ describe('Storage of component history', () => {
       z2mDeviceId: '0x0000a71c',
       name: 'Temperature Sensor 1 renamed',
       sinceDate: time3,
-      presence: ComponentPresence.active,
+      presence: ComponentPresence.Active,
     });
     expect(getComponentHistory()).toEqual(history);
 
@@ -81,7 +81,7 @@ describe('Storage of component history', () => {
       z2mDeviceId: '0x0000b001',
       name: 'Fan 1',
       sinceDate: time4,
-      presence: ComponentPresence.disabled,
+      presence: ComponentPresence.Disabled,
     });
     expect(getComponentHistory()).toEqual(history);
 
@@ -95,7 +95,7 @@ describe('Storage of component history', () => {
       z2mDeviceId: '0x0000b001',
       name: 'Fan 1',
       sinceDate: time5,
-      presence: ComponentPresence.active,
+      presence: ComponentPresence.Active,
     });
     expect(getComponentHistory()).toEqual(history);
 
@@ -110,7 +110,7 @@ describe('Storage of component history', () => {
       z2mDeviceId: '0x0000a72d',
       name: 'Temperature Sensor 2',
       sinceDate: time6,
-      presence: ComponentPresence.active,
+      presence: ComponentPresence.Active,
     });
     expect(getComponentHistory()).toEqual(history);
 
@@ -124,7 +124,7 @@ describe('Storage of component history', () => {
       z2mDeviceId: '0x0000a72d',
       name: 'Temperature Sensor 2',
       sinceDate: time7,
-      presence: ComponentPresence.notFound,
+      presence: ComponentPresence.NotFound,
     });
     expect(getComponentHistory()).toEqual(history);
 
@@ -138,7 +138,7 @@ describe('Storage of component history', () => {
       z2mDeviceId: '0x0000a72d',
       name: 'Temperature Sensor 2',
       sinceDate: time8,
-      presence: ComponentPresence.active,
+      presence: ComponentPresence.Active,
     });
     expect(getComponentHistory()).toEqual(history);
 
@@ -152,7 +152,7 @@ describe('Storage of component history', () => {
       z2mDeviceId: '0x0000a72d',
       name: 'Temperature Sensor 2',
       sinceDate: time9,
-      presence: ComponentPresence.removed,
+      presence: ComponentPresence.Removed,
     });
     expect(getComponentHistory()).toEqual(history);
 
@@ -177,19 +177,19 @@ describe('Storage of component history', () => {
       z2mDeviceId: '0x0000b001',
       name: 'Fan 1',
       sinceDate: time10,
-      presence: ComponentPresence.notFound,
+      presence: ComponentPresence.NotFound,
     }, {
       persistentId: 504,
       z2mDeviceId: '0x0000b002',
       name: 'Fan 2',
       sinceDate: time10,
-      presence: ComponentPresence.active,
+      presence: ComponentPresence.Active,
     }, {
       persistentId: 505,
       z2mDeviceId: '0x0000b003',
       name: 'Fan 3',
       sinceDate: time10,
-      presence: ComponentPresence.active,
+      presence: ComponentPresence.Active,
     });
     expect(getComponentHistory()).toEqual(history);
 

@@ -5,7 +5,7 @@ import { initComponents } from '../src/component';
 vi.unmock('../src/component');
 
 describe('Components', () => {
-  it('No duplicated persistentId', async () => {
+  it('No duplicated persistentId', () => {
     const components = initComponents();
 
     // Ensure that mocked initComponents is not used, as it would not create any components

@@ -1,4 +1,4 @@
-import * as SunCalc from 'suncalc';
+import { getTimes as SunCalcGetTimes } from 'suncalc';
 import { LATITUDE, LONGITUDE } from './global';
 
 export interface Delay {
@@ -31,13 +31,13 @@ export function addDelayedTrigger(
   when.setSeconds(when.getSeconds() + totalSeconds(delay));
 
   if (!options?.allowMultiple) {
-    if (options?.keepLatest && triggers.find(trigger => trigger.id === id && trigger.when > when)) {
+    if (options?.keepLatest && triggers.some(trigger => trigger.id === id && trigger.when > when)) {
       return;
     }
     clearTriggers(id);
   }
 
-  triggers.push({ id: id, when: when, callback: callback });
+  triggers.push({ id, when, callback });
 }
 
 export function addScheduledTrigger(
@@ -51,7 +51,7 @@ export function addScheduledTrigger(
   }
 
   const when = calculateNextExecution(schedule);
-  triggers.push({ id: id, when: when, schedule: schedule, callback: callback });
+  triggers.push({ id, when, schedule, callback });
 }
 
 export function clearTriggers(id?: string): void {
@@ -98,30 +98,31 @@ function calculateNextExecution(schedule: Schedule): Date {
         when.setHours(schedule.hour, schedule.minute ?? 0, schedule.second ?? 0, 0);
         break;
       case 'atSunrise':
-        when = SunCalc.getTimes(since, LATITUDE, LONGITUDE).sunrise!;
+        when = SunCalcGetTimes(since, LATITUDE, LONGITUDE).sunrise!;
         break;
       case 'beforeSunrise':
-        when = SunCalc.getTimes(since, LATITUDE, LONGITUDE).sunrise!;
+        when = SunCalcGetTimes(since, LATITUDE, LONGITUDE).sunrise!;
         when.setSeconds(when.getSeconds() - totalSeconds(schedule));
         break;
       case 'afterSunrise':
-        when = SunCalc.getTimes(since, LATITUDE, LONGITUDE).sunrise!;
+        when = SunCalcGetTimes(since, LATITUDE, LONGITUDE).sunrise!;
         when.setSeconds(when.getSeconds() + totalSeconds(schedule));
         break;
       case 'atSunset':
-        when = SunCalc.getTimes(since, LATITUDE, LONGITUDE).sunset!;
+        when = SunCalcGetTimes(since, LATITUDE, LONGITUDE).sunset!;
         break;
       case 'beforeSunset':
-        when = SunCalc.getTimes(since, LATITUDE, LONGITUDE).sunset!;
+        when = SunCalcGetTimes(since, LATITUDE, LONGITUDE).sunset!;
         when.setSeconds(when.getSeconds() - totalSeconds(schedule));
         break;
       case 'afterSunset':
-        when = SunCalc.getTimes(since, LATITUDE, LONGITUDE).sunset!;
+        when = SunCalcGetTimes(since, LATITUDE, LONGITUDE).sunset!;
         when.setSeconds(when.getSeconds() + totalSeconds(schedule));
         break;
       case 'every':
         when = new Date(since);
         when.setSeconds(when.getSeconds() + totalSeconds(schedule));
+        break;
     }
     if (when >= now) {
       return when;

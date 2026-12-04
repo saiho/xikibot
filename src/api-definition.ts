@@ -1,3 +1,5 @@
+/** biome-ignore-all lint/style/useNamingConvention: Allow properties in upper case to show them as constants. */
+
 import {
   type BaseIssue,
   type BaseSchema,
@@ -8,7 +10,7 @@ import {
   string as stringInput,
   values,
 } from 'valibot';
-import { constant, optional, stringToDate, stringToInteger } from './util';
+import { constant, optional, stringToDate, stringToInteger } from './validation-utils';
 
 export interface ApiEndpoint {
   readonly endpoint: string;
@@ -50,7 +52,7 @@ export const API = {
     endpoint: '/api/temperatureHumidity',
     urlParamsSchema: strictObject({
       order: constant('measureDate ASC'),
-      pageLimit: optional(pipe(stringToInteger(), minValue(1), maxValue(10000)), 40),
+      pageLimit: optional(pipe(stringToInteger(), minValue(1), maxValue(10_000)), 40),
       pageOffset: optional(pipe(stringToInteger(), minValue(0))),
       measureDateSince: optional(stringToDate()),
       measureDateUntil: optional(stringToDate()),
@@ -61,7 +63,7 @@ export const API = {
     endpoint: '/api/fanState',
     urlParamsSchema: strictObject({
       order: optional(pipe(stringInput(), values(['measureDate ASC', 'measureDate DESC'])), 'measureDate ASC'),
-      pageLimit: optional(pipe(stringToInteger(), minValue(1), maxValue(10000)), 40),
+      pageLimit: optional(pipe(stringToInteger(), minValue(1), maxValue(10_000)), 40),
       pageOffset: optional(pipe(stringToInteger(), minValue(0))),
       measureDateSince: optional(stringToDate()),
       measureDateUntil: optional(stringToDate()),

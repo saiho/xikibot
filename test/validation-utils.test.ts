@@ -7,7 +7,7 @@ import {
   transform,
 } from 'valibot';
 import { describe, expect, it } from 'vitest';
-import { constant, optional } from '../src/util';
+import { constant, optional } from '../src/validation-utils';
 
 describe('Validation utils', () => {
   it('Custom optional without default', () => {

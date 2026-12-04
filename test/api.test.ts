@@ -2,7 +2,7 @@ import supertest from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import packageJson from '../package.json' with { type: 'json' };
 import { API } from '../src/api-definition';
-import { startAPIServer, stopAPIServer } from '../src/api-server';
+import { startApiServer, stopApiServer } from '../src/api-server';
 import { ComponentPresence, SwitchComponent, TemperatureHumiditySensorComponent } from '../src/component.common';
 import { API_PORT } from '../src/global';
 import * as trigger from '../src/trigger';
@@ -15,14 +15,14 @@ const apiServer = supertest(`http://localhost:${API_PORT}`);
 
 describe('API Server', () => {
   beforeAll(() => {
-    (global as any).__BUILD_VERSION__ = packageJson.version;
-    (global as any).__BUILD_TIMESTAMP__ = new Date().toISOString();
+    (globalThis as any).__BUILD_VERSION__ = packageJson.version;
+    (globalThis as any).__BUILD_TIMESTAMP__ = new Date().toISOString();
 
-    startAPIServer();
+    startApiServer();
   });
 
   afterAll(async () => {
-    await stopAPIServer();
+    await stopApiServer();
   });
 
   it('Get Build Info', async () => {
@@ -44,7 +44,7 @@ describe('API Server', () => {
     expectOkJsonResponse(response);
     expect(response.body).toEqual([{
       id: 'test',
-      schedule: schedule,
+      schedule,
       when: expect.toSatisfy((value: string) => isIsoDateTime(value) && equalTime(value, [13, 22, 0])),
     }]);
 
@@ -67,13 +67,13 @@ describe('API Server', () => {
     expectOkJsonResponse(response);
     expect(response.body).toEqual({
       'Temperature Sensor 1': {
-        presence: ComponentPresence.active,
+        presence: ComponentPresence.Active,
       },
       'Temperature Sensor 2': {
-        presence: ComponentPresence.disabled,
+        presence: ComponentPresence.Disabled,
       },
       'Fan 1': {
-        presence: ComponentPresence.notFound,
+        presence: ComponentPresence.NotFound,
       },
     });
 
@@ -90,19 +90,20 @@ describe('API Server', () => {
     expectNoErrorLogged();
   });
 
+  // biome-ignore lint/suspicious/useExpect: expect executed inside a function (expectNotFoundJsonResponse)
   it('Not found', async () => {
     const response = await apiServer.get('/wrong');
     expectNotFoundJsonResponse(response);
   });
 
   it('Stop / start', async () => {
-    await stopAPIServer();
+    await stopApiServer();
 
     await expect(async () => {
       await apiServer.get(API.GET_BUILD_INFO.endpoint);
     }).rejects.toThrowError(); // Expect error, connection refused
 
-    startAPIServer();
+    startApiServer();
   });
 
   it('Internal error', async () => {

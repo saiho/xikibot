@@ -1,12 +1,12 @@
-import { afterAll, afterEach, beforeEach, vi } from 'vitest';
 import { copyFileSync, readFileSync } from 'node:fs';
 import Database from 'better-sqlite3';
 import * as tmp from 'tmp';
-import * as constants from '../../src/global';
-import * as util from '../../src/util';
+import { afterAll, afterEach, beforeEach, vi } from 'vitest';
 import { Component } from '../../src/component.common';
+import * as constants from '../../src/global';
 import { closeDb } from '../../src/storage';
 import { clearTriggers } from '../../src/trigger';
+import * as util from '../../src/util';
 import { XikibotExtensionMock } from './xikibot.mock';
 
 export const DB_SCHEMA = './database/schema.sql';
@@ -29,7 +29,7 @@ beforeEach(() => {
   vi.useRealTimers();
 
   // Ensure that there is an instance for tests that use the logger of XikibotExtension
-  // and reset the list of devices and components in each run
+  // and reset the list of devices and components in each run.
   new XikibotExtensionMock();
   Component.ALL_COMPONENTS.length = 0;
   clearTriggers();
@@ -72,7 +72,9 @@ export function prepareTestDb(assetOrInitialData?: string | { statementSource: s
     if (initialData) {
       for (const { statementSource, records } of initialData) {
         const statement = db.prepare(statementSource);
-        records.forEach(record => { statement.run(record); });
+        for (const record of records) {
+          statement.run(record);
+        }
       }
     }
 

@@ -57,9 +57,9 @@ export function initComponents(): Component[] {
   const sensorTemperatureGreenRoom = new TemperatureHumiditySensorComponent(
     { name: 'Sensor temperatura habitación verde', location: 'Habitación 🟢', persistentId: 109 });
   const socket1 = new SocketComponent(
-     { name: 'Enchufe 1' });
+    { name: 'Enchufe 1' });
   const socket4 = new SocketComponent(
-     { name: 'Enchufe 4' });
+    { name: 'Enchufe 4' });
 
   lightToiletDownstairs.onChange = debounce((state: SwitchState) => {
     if (state.on && !isQuietTime()) {
@@ -70,7 +70,7 @@ export function initComponents(): Component[] {
     }
   }, ON_CHANGE_NORMAL_DEBOUNCE_TIME);
 
-  buttonFanToiletDownstairs.onChange = buttonFanToiletDownstairs2.onChange = (state: ButtonState) => {
+  buttonFanToiletDownstairs.onChange = (state: ButtonState) => {
     if (state.singlePress) {
       fanToiletDownstairs.switchOn(FAN_TOILET_DOWNSTAIRS_FULL_SPEED, { minutes: 30 });
     }
@@ -78,6 +78,7 @@ export function initComponents(): Component[] {
       fanToiletDownstairs.switchOff();
     }
   };
+  buttonFanToiletDownstairs2.onChange = buttonFanToiletDownstairs.onChange;
 
   fanToiletDownstairs.onChange = debounce(() => {
     storeFanState(fanToiletDownstairs);
