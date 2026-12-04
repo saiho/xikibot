@@ -15,16 +15,15 @@ import {
 import { getTriggers } from './trigger';
 import { logDebug, logError, logWarning } from './util';
 
-/* eslint-disable no-var */
-
-// Set at build-time by esbuild
+// biome-ignore lint/suspicious/noVar: Set at build-time by esbuild
 declare var __BUILD_VERSION__: string;
+// biome-ignore lint/suspicious/noVar: Set at build-time by esbuild
 declare var __BUILD_TIMESTAMP__: string;
 
 const server = createServer(onRequest);
 let started = false;
 
-export function startAPIServer(): void {
+export function startApiServer(): void {
   if (started) {
     return;
   }
@@ -33,7 +32,7 @@ export function startAPIServer(): void {
   started = true;
 }
 
-export function stopAPIServer(): Promise<void> {
+export function stopApiServer(): Promise<void> {
   if (!started) {
     return Promise.resolve();
   }
@@ -68,10 +67,10 @@ function onRequest(request: IncomingMessage, response: ServerResponse): void {
             reply(response, checkComponents());
             return;
           case API.GET_TEMPERATURE_HUMIDITY.endpoint:
-            reply(response, getTemperatureHumidity(extractURLSearchParams(parsedUrl.searchParams, API.GET_TEMPERATURE_HUMIDITY.urlParamsSchema)));
+            reply(response, getTemperatureHumidity(extractUrlSearchParams(parsedUrl.searchParams, API.GET_TEMPERATURE_HUMIDITY.urlParamsSchema)));
             return;
           case API.GET_FAN_STATE.endpoint:
-            reply(response, getFanState(extractURLSearchParams(parsedUrl.searchParams, API.GET_FAN_STATE.urlParamsSchema)));
+            reply(response, getFanState(extractUrlSearchParams(parsedUrl.searchParams, API.GET_FAN_STATE.urlParamsSchema)));
             return;
           case API.GET_CURRENT_FAN_STATE.endpoint:
             reply(response, getCurrentFanState());
@@ -103,7 +102,7 @@ function onRequest(request: IncomingMessage, response: ServerResponse): void {
   }
 }
 
-function extractURLSearchParams<T>(urlParams: URLSearchParams, urlParamsSchema: BaseSchema<unknown, T, BaseIssue<unknown>> & StrictObjectSchema<ObjectEntries, ErrorMessage<StrictObjectIssue> | undefined>): T {
+function extractUrlSearchParams<T>(urlParams: URLSearchParams, urlParamsSchema: BaseSchema<unknown, T, BaseIssue<unknown>> & StrictObjectSchema<ObjectEntries, ErrorMessage<StrictObjectIssue> | undefined>): T {
   const urlParamsRecord: Record<string, unknown> = {};
   urlParams.forEach((value, key) => { urlParamsRecord[key] = value; });
   return parse(urlParamsSchema, urlParamsRecord, { abortEarly: true });

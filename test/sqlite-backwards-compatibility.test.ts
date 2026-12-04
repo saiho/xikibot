@@ -11,7 +11,7 @@ describe('Backwards compatibility Sqlite', () => {
     initDb();
   });
 
-  it('Read database', async () => {
+  it('Read database', () => {
     const records = getTemperatureHumidity({
       measureDateSince: new Date(1760388431188),
       measureDateUntil: new Date(1764175733630),

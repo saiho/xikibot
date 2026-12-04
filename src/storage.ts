@@ -1,6 +1,7 @@
 import Database from 'better-sqlite3';
 import debounce from 'debounce';
 import type { FanStateParams, Pagination, TemperatureHumidityParams } from './api-definition';
+// biome-ignore lint/suspicious/noImportCycles: I can't find a nice way to avoid the cycle.
 import { Component, ComponentPresence, SwitchComponent, SwitchExclusive2ChannelComponent, type TemperatureHumiditySensorComponent } from './component.common';
 import { CLOSE_DB_DEBOUNCE_TIME, DB_FILENAME, DB_VACUUM_WRITE_FREQUENCY } from './global';
 import { logDebug, logError, logInfo, runCommandAsync } from './util';
@@ -47,7 +48,7 @@ export async function initDb(): Promise<void> {
   }
 }
 
-export async function closeDb(): Promise<void> {
+export function closeDb(): Promise<void> {
   debouncedCloseDb.clear();
   return closeDbAuxAsync();
 }
@@ -78,14 +79,14 @@ export async function updateComponentHistory(): Promise<void> {
     const nowEpoch = Date.now();
 
     for (const componentHistoryRecord of componentHistoryRecords) {
-      const component = Component.ALL_COMPONENTS.find(component => component.persistentId === componentHistoryRecord.persistentId);
-      const presence = component ? component.getPresence() : ComponentPresence.removed;
+      const component = Component.ALL_COMPONENTS.find(_component => _component.persistentId === componentHistoryRecord.persistentId);
+      const presence = component ? component.getPresence() : ComponentPresence.Removed;
       const update = {
         persistentId: componentHistoryRecord.persistentId,
-        z2mDeviceId: (presence === ComponentPresence.removed || presence === ComponentPresence.notFound) ? componentHistoryRecord.z2mDeviceId : component!.deviceId!,
-        name: presence === ComponentPresence.removed ? componentHistoryRecord.name : component!.name,
+        z2mDeviceId: (presence === ComponentPresence.Removed || presence === ComponentPresence.NotFound) ? componentHistoryRecord.z2mDeviceId : component!.deviceId!,
+        name: presence === ComponentPresence.Removed ? componentHistoryRecord.name : component!.name,
         sinceDate: nowEpoch,
-        presence: presence,
+        presence,
       };
 
       if (componentHistoryRecord.z2mDeviceId !== update.z2mDeviceId
@@ -96,13 +97,13 @@ export async function updateComponentHistory(): Promise<void> {
     }
 
     for (const component of Component.ALL_COMPONENTS) {
-      if (!componentHistoryRecords.find(componentHistoryRecord => component.persistentId === componentHistoryRecord.persistentId)) {
+      if (!componentHistoryRecords.some(componentHistoryRecord => component.persistentId === componentHistoryRecord.persistentId)) {
         changes.push({
           persistentId: component.persistentId!,
           z2mDeviceId: component.deviceId!,
           name: component.name,
           sinceDate: nowEpoch,
-          presence: ComponentPresence.active,
+          presence: ComponentPresence.Active,
         });
       }
     }
@@ -251,6 +252,7 @@ function openDbReadSync(): void {
 async function openDbWriteAsync(): Promise<void> {
   debouncedCloseDb.clear();
   while (openingOrClosing) {
+    // biome-ignore lint/performance/noAwaitInLoops: It is necessary
     await openingOrClosing;
   }
 
@@ -278,6 +280,7 @@ async function openDbWriteAsync(): Promise<void> {
 
 async function closeDbAuxAsync(): Promise<void> {
   while (openingOrClosing) {
+    // biome-ignore lint/performance/noAwaitInLoops: It is necessary
     await openingOrClosing;
   }
 
@@ -329,7 +332,9 @@ async function writeAsync<P extends Record<keyof P, ParameterType> | ParameterTy
     await openDbWriteAsync();
     logDebugStatementExecution(statementSource, parameters);
     const statement = db!.prepare(statementSource);
-    parameters.forEach(parametersRun => { statement.run(parametersRun); });
+    for (const parameter of parameters) {
+      statement.run(parameter);
+    }
     if (++vacuumWriteCount >= DB_VACUUM_WRITE_FREQUENCY) {
       vacuum();
     }
@@ -355,7 +360,7 @@ function logDebugStatementExecution(statementSource: string, parameters?: unknow
   });
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: reserved for future use
+// biome-ignore lint/correctness/noUnusedVariables: Reserved for future use
 function queryOne<R>(select: string, where?: Condition): R | undefined {
   return readOneSync<R>(
     where?.defined
@@ -398,14 +403,14 @@ class AndCondition extends Condition {
   private readonly _expression: string;
   private readonly _parameters: ParameterType[];
 
-  constructor(conditions: Condition[]) {
+  public constructor(conditions: Condition[]) {
     super();
-    const nonEmptyConditions = conditions.filter(condition => condition.defined);
+    const nonEmptyConditions = conditions.filter(_condition => _condition.defined);
     if (nonEmptyConditions.length > 0) {
       this._expression = '(' + nonEmptyConditions
-        .map(condition => condition.expression).join(' AND ') + ')';
+        .map(_condition => _condition.expression).join(' AND ') + ')';
       this._parameters = nonEmptyConditions
-        .flatMap(condition => condition.parameters);
+        .flatMap(_condition => _condition.parameters);
     }
     else {
       this._expression = '';
@@ -423,10 +428,13 @@ class AndCondition extends Condition {
 }
 
 class SimpleCondition extends Condition {
-  constructor(
-    private readonly _expression: string,
-    private readonly _parameters: ParameterType[]) {
+  private readonly _expression: string;
+  private readonly _parameters: ParameterType[];
+
+  public constructor(_expression: string, _parameters: ParameterType[]) {
     super();
+    this._expression = _expression;
+    this._parameters = _parameters;
   }
 
   public get expression(): string {
@@ -457,9 +465,7 @@ function condition(expression: string, ...parameters: (ParameterType | undefined
   if (parameters.every(parameter => parameter != null)) {
     return new SimpleCondition(expression, parameters);
   }
-  else {
-    return EMPTY_CONDITION;
-  }
+  return EMPTY_CONDITION;
 }
 
 function placeholders(list: ParameterType[]) {
