@@ -42,7 +42,7 @@ await esbuild.build({
   outfile: generateESM ? 'dist/xikibot.mjs' : 'dist/xikibot.cjs',
   format: generateESM ? 'esm' : 'cjs',
   platform: 'node',
-  target: ['node20'],
+  target: ['node24'],
   tsconfig: 'tsconfig.build.json',
   external: [
     'debounce',
