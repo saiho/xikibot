@@ -9,5 +9,6 @@ export default defineConfig({
     ],
     setupFiles: ['test/common/global.mock.ts'],
     maxWorkers: 1,
+    expect: { requireAssertions: true },
   },
 });
