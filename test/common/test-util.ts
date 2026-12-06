@@ -5,6 +5,11 @@ import { isISO8601 } from 'validator';
 import { expect } from 'vitest';
 import { xikibotInstance } from '../../src/global';
 
+export const MILLISECONDS_100 = 100;
+export const SECONDS_2 = 2 * 1000;
+export const SECONDS_10 = 10 * 1000;
+export const SECONDS_20 = 20 * 1000;
+
 /**
  * Dummy function for casting a partial implementation of an interface (the mock) to the full implementations. This
  * allows to check types when compiling, but does nothing at runtime.

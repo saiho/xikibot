@@ -5,7 +5,7 @@ import { DB_VACUUM_WRITE_FREQUENCY, FAN_TOILET_CHANNEL_LEVEL, LOG_NAMESPACE, xik
 import * as storage from '../src/storage';
 import { getFanState, getTemperatureHumidity, storeFanState, storeTemperatureHumidity } from '../src/storage';
 import { prepareTestDb } from './common/global.mock';
-import { expectNoErrorLogged } from './common/test-util';
+import { expectNoErrorLogged, MILLISECONDS_100, SECONDS_2 } from './common/test-util';
 import { XikibotExtensionMock } from './common/xikibot.mock';
 
 const temperatureHumidityParams: TemperatureHumidityParams = { order: 'measureDate ASC', pageLimit: 40 };
@@ -45,7 +45,7 @@ describe('Storage of measures', () => {
     XikibotExtensionMock.setDeviceState(sensor1.name, { temperature: 23.38, humidity: 75 });
     XikibotExtensionMock.setDeviceState(sensor2.name, { temperature: -11.3, humidity: 72.123 });
 
-    vi.advanceTimersByTime(2100);
+    vi.advanceTimersByTime(SECONDS_2 + MILLISECONDS_100);
     const time2 = Date.now();
     await storeTemperatureHumidity(sensor1, sensor2);
 
@@ -106,12 +106,12 @@ describe('Storage of measures', () => {
     }];
     expect(getFanState(fanStateParams)).toEqual(expectedRecords);
 
-    vi.advanceTimersByTime(2000);
+    vi.advanceTimersByTime(SECONDS_2);
     await storeFanState(switch1, switch2);
     expect(getFanState(fanStateParams)).toEqual(expectedRecords);
 
     XikibotExtensionMock.setDeviceState(switch1.name, { state: 'OFF' });
-    vi.advanceTimersByTime(2000);
+    vi.advanceTimersByTime(SECONDS_2);
     const time3 = Date.now();
     await storeFanState(switch1, switch2);
     expectedRecords.push({
@@ -122,7 +122,7 @@ describe('Storage of measures', () => {
     expect(getFanState(fanStateParams)).toEqual(expectedRecords);
 
     XikibotExtensionMock.setDeviceState(switch2.name, { state_l1: 'ON', state_l2: 'OFF' });
-    vi.advanceTimersByTime(2000);
+    vi.advanceTimersByTime(SECONDS_2);
     const time4 = Date.now();
     await storeFanState(switch1, switch2);
     expectedRecords.push({
@@ -134,7 +134,7 @@ describe('Storage of measures', () => {
 
     XikibotExtensionMock.setDeviceState(switch1.name, { state: 'ON' });
     XikibotExtensionMock.setDeviceState(switch2.name, { state_l1: 'OFF', state_l2: 'ON' });
-    vi.advanceTimersByTime(2000);
+    vi.advanceTimersByTime(SECONDS_2);
     const time5 = Date.now();
     await storeFanState(switch1, switch2);
     expectedRecords.push({
@@ -183,7 +183,7 @@ describe('Storage of measures', () => {
     XikibotExtensionMock.setDeviceState(sensor2.name, { temperature: 18.11, humidity: 44 });
     XikibotExtensionMock.disableDevice(sensor1.name);
 
-    vi.advanceTimersByTime(2100);
+    vi.advanceTimersByTime(SECONDS_2 + MILLISECONDS_100);
     const time2 = Date.now();
     await storeTemperatureHumidity(sensor1, sensor2);
 
@@ -225,8 +225,5 @@ describe('Storage of measures', () => {
     }
     expect(vacuumCalledCount).toBe(2);
     expect(writeCount).toBe(DB_VACUUM_WRITE_FREQUENCY);
-
-    // Restore previous implementation
-    mockedLoggerDebug.mockImplementation(prevLoggerDebug);
   });
 });

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Component, ComponentPresence, SwitchComponent, TemperatureHumiditySensorComponent } from '../src/component.common';
 import { getComponentHistory, getCurrentComponent, updateComponentHistory } from '../src/storage';
 import { prepareTestDb } from './common/global.mock';
+import { SECONDS_10 } from './common/test-util';
 import { XikibotExtensionMock } from './common/xikibot.mock';
 
 describe('Storage of component history', () => {
@@ -42,7 +43,7 @@ describe('Storage of component history', () => {
     // Add a new device and component
     XikibotExtensionMock.addDevice('Fan 1', { ieeeAddr: '0x0000b001' });
     new SwitchComponent({ name: 'Fan 1', persistentId: 503 });
-    vi.advanceTimersByTime(10000);
+    vi.advanceTimersByTime(SECONDS_10);
     const time2 = Date.now();
     await updateComponentHistory();
     history.push({
@@ -59,7 +60,7 @@ describe('Storage of component history', () => {
     XikibotExtensionMock.addDevice('Temperature Sensor 1 renamed', { ieeeAddr: '0x0000a71c' });
     removeComponent('Temperature Sensor 1');
     new TemperatureHumiditySensorComponent({ name: 'Temperature Sensor 1 renamed', persistentId: 501 });
-    vi.advanceTimersByTime(10000);
+    vi.advanceTimersByTime(SECONDS_10);
     const time3 = Date.now();
     await updateComponentHistory();
     history.push({
@@ -73,7 +74,7 @@ describe('Storage of component history', () => {
 
     // Disable a device
     XikibotExtensionMock.disableDevice('Fan 1');
-    vi.advanceTimersByTime(10000);
+    vi.advanceTimersByTime(SECONDS_10);
     const time4 = Date.now();
     await updateComponentHistory();
     history.push({
@@ -87,7 +88,7 @@ describe('Storage of component history', () => {
 
     // Enable a device
     XikibotExtensionMock.enableDevice('Fan 1');
-    vi.advanceTimersByTime(10000);
+    vi.advanceTimersByTime(SECONDS_10);
     const time5 = Date.now();
     await updateComponentHistory();
     history.push({
@@ -102,7 +103,7 @@ describe('Storage of component history', () => {
     // Change a physical device
     XikibotExtensionMock.removeDevice('Temperature Sensor 2');
     XikibotExtensionMock.addDevice('Temperature Sensor 2', { ieeeAddr: '0x0000a72d' });
-    vi.advanceTimersByTime(10000);
+    vi.advanceTimersByTime(SECONDS_10);
     const time6 = Date.now();
     await updateComponentHistory();
     history.push({
@@ -116,7 +117,7 @@ describe('Storage of component history', () => {
 
     // Remove a device
     XikibotExtensionMock.removeDevice('Temperature Sensor 2');
-    vi.advanceTimersByTime(10000);
+    vi.advanceTimersByTime(SECONDS_10);
     const time7 = Date.now();
     await updateComponentHistory();
     history.push({
@@ -130,7 +131,7 @@ describe('Storage of component history', () => {
 
     // Restore a device
     XikibotExtensionMock.addDevice('Temperature Sensor 2', { ieeeAddr: '0x0000a72d' });
-    vi.advanceTimersByTime(10000);
+    vi.advanceTimersByTime(SECONDS_10);
     const time8 = Date.now();
     await updateComponentHistory();
     history.push({
@@ -144,7 +145,7 @@ describe('Storage of component history', () => {
 
     // Remove a component
     removeComponent('Temperature Sensor 2');
-    vi.advanceTimersByTime(10000);
+    vi.advanceTimersByTime(SECONDS_10);
     const time9 = Date.now();
     await updateComponentHistory();
     history.push({
@@ -158,7 +159,7 @@ describe('Storage of component history', () => {
 
     // Remove the device of a component that was already removed
     XikibotExtensionMock.removeDevice('Temperature Sensor 2');
-    vi.advanceTimersByTime(10000);
+    vi.advanceTimersByTime(SECONDS_10);
     await updateComponentHistory();
     // No history changes
     expect(getComponentHistory()).toEqual(history);
@@ -169,7 +170,7 @@ describe('Storage of component history', () => {
     XikibotExtensionMock.addDevice('Fan 3', { ieeeAddr: '0x0000b003' });
     new SwitchComponent({ name: 'Fan 2', persistentId: 504 });
     new SwitchComponent({ name: 'Fan 3', persistentId: 505 });
-    vi.advanceTimersByTime(10000);
+    vi.advanceTimersByTime(SECONDS_10);
     const time10 = Date.now();
     await updateComponentHistory();
     history.push({
