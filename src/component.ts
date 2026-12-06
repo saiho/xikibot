@@ -13,8 +13,8 @@ import {
 } from './component.common';
 import {
   FAN_TOILET_CHANNEL_LEVEL,
-  FAN_TOILET_DOWNSTAIRS_FULL_SPEED,
-  FAN_TOILET_DOWNSTAIRS_LOW_SPEED,
+  FULL_SPEED,
+  LOW_SPEED,
   ON_CHANGE_NORMAL_DEBOUNCE_TIME,
   ON_CHANGE_QUICK_DEBOUNCE_TIME,
   QUIET_SINCE,
@@ -63,16 +63,16 @@ export function initComponents(): Component[] {
 
   lightToiletDownstairs.onChange = debounce((state: SwitchState) => {
     if (state.on && !isQuietTime()) {
-      fanToiletDownstairs.switchOn(fanToiletDownstairs.switchedOnChannel() ?? FAN_TOILET_DOWNSTAIRS_LOW_SPEED);
+      fanToiletDownstairs.switchOn(LOW_SPEED, 'light');
     }
     else if (state.off) {
-      fanToiletDownstairs.delayedSwitchOff({ minutes: 30 });
+      fanToiletDownstairs.delayedSwitchOff('light', { minutes: 30 });
     }
   }, ON_CHANGE_NORMAL_DEBOUNCE_TIME);
 
   buttonFanToiletDownstairs.onChange = (state: ButtonState) => {
     if (state.singlePress) {
-      fanToiletDownstairs.switchOn(FAN_TOILET_DOWNSTAIRS_FULL_SPEED, { minutes: 30 });
+      fanToiletDownstairs.switchOn(FULL_SPEED, 'button', { minutes: 30 });
     }
     else if (state.longPress) {
       fanToiletDownstairs.switchOff();
@@ -86,21 +86,21 @@ export function initComponents(): Component[] {
 
   addScheduledTrigger(
     'fanToiletDownstairs [daily]',
-    () => fanToiletDownstairs.switchOn(FAN_TOILET_DOWNSTAIRS_LOW_SPEED, { hours: 8 }),
+    () => fanToiletDownstairs.switchOn(LOW_SPEED, 'daily', { hours: 8 }),
     { scheduled: 'atFixedTime', hour: 7, minute: 30 });
 
   lightBathroomUpstairs.onChange = debounce((state: SwitchState) => {
     if (state.on && !isQuietTime()) {
-      fanBathroomUpstairs.switchOn();
+      fanBathroomUpstairs.switchOn('light');
     }
     else if (state.off) {
-      fanBathroomUpstairs.delayedSwitchOff({ minutes: 5 });
+      fanBathroomUpstairs.delayedSwitchOff('light', { minutes: 5 });
     }
   }, ON_CHANGE_NORMAL_DEBOUNCE_TIME);
 
   buttonFanBathroomUpstairs.onChange = (state: ButtonState) => {
     if (state.singlePress) {
-      fanBathroomUpstairs.switchOn({ minutes: 30 });
+      fanBathroomUpstairs.switchOn('button', { minutes: 30 });
     }
     else if (state.longPress) {
       fanBathroomUpstairs.switchOff();
@@ -113,7 +113,7 @@ export function initComponents(): Component[] {
 
   socket1.onChange = debounce((state: SocketState) => {
     if (state.on && !socket4.isSwitchedOn()) {
-      socket4.switchOn();
+      socket4.switchOn('default');
     }
     else if (state.off && !socket4.isSwitchedOff()) {
       socket4.switchOff();
@@ -122,7 +122,7 @@ export function initComponents(): Component[] {
 
   socket4.onChange = debounce((state: SocketState) => {
     if (state.on && !socket1.isSwitchedOn()) {
-      socket1.switchOn();
+      socket1.switchOn('default');
     }
     else if (state.off && !socket1.isSwitchedOff()) {
       socket1.switchOff();

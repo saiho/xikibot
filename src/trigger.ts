@@ -9,8 +9,8 @@ export interface Delay {
 
 export type Schedule
   = { scheduled: 'atFixedTime'; hour: number; /* from 0 to 23 */ minute?: number; /* from 0 to 59 */ second?: number /* from 0 to 59 */ }
-    | { scheduled: 'atSunrise' | 'atSunset' }
-    | ({ scheduled: 'beforeSunrise' | 'afterSunrise' | 'beforeSunset' | 'afterSunset' | 'every' } & Delay);
+  | { scheduled: 'atSunrise' | 'atSunset' }
+  | ({ scheduled: 'beforeSunrise' | 'afterSunrise' | 'beforeSunset' | 'afterSunset' | 'every' } & Delay);
 
 export interface Trigger {
   id: string;
@@ -24,43 +24,30 @@ let triggers: Trigger[] = [];
 export function addDelayedTrigger(
   id: string,
   callback: () => (void | Promise<void>),
-  delay: Delay,
-  options?: { allowMultiple?: boolean; keepLatest?: boolean },
+  delay: Delay
 ): void {
+  clearTrigger(id);
   const when = new Date();
   when.setSeconds(when.getSeconds() + totalSeconds(delay));
-
-  if (!options?.allowMultiple) {
-    if (options?.keepLatest && triggers.some(trigger => trigger.id === id && trigger.when > when)) {
-      return;
-    }
-    clearTriggers(id);
-  }
-
   triggers.push({ id, when, callback });
 }
 
 export function addScheduledTrigger(
   id: string,
   callback: () => (void | Promise<void>),
-  schedule: Schedule,
-  allowMultiple?: boolean,
+  schedule: Schedule
 ): void {
-  if (!allowMultiple) {
-    clearTriggers(id);
-  }
-
+  clearTrigger(id);
   const when = calculateNextExecution(schedule);
   triggers.push({ id, when, schedule, callback });
 }
 
-export function clearTriggers(id?: string): void {
-  if (id) {
-    triggers = triggers.filter(trigger => trigger.id !== id);
-  }
-  else {
-    triggers = [];
-  }
+export function clearTrigger(id: string): void {
+  triggers = triggers.filter(trigger => trigger.id !== id);
+}
+
+export function clearTriggers(): void {
+  triggers = [];
 }
 
 export function runTriggers(): void {

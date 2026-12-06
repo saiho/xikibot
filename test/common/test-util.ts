@@ -9,6 +9,11 @@ export const MILLISECONDS_100 = 100;
 export const SECONDS_2 = 2 * 1000;
 export const SECONDS_10 = 10 * 1000;
 export const SECONDS_20 = 20 * 1000;
+export const MINUTES_5 = 5 * 60 * 1000;
+export const MINUTES_10 = 10 * 60 * 1000;
+export const MINUTES_15 = 15 * 60 * 1000;
+export const MINUTES_20 = 20 * 60 * 1000;
+export const MINUTES_40 = 40 * 60 * 1000;
 
 /**
  * Dummy function for casting a partial implementation of an interface (the mock) to the full implementations. This

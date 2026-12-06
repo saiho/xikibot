@@ -67,3 +67,16 @@ function extractError(messageOrErrorOrLambda: string | Error | unknown | (() => 
     return messageOrError.toString();
   };
 }
+
+export function max<T extends number>(iterator: Iterator<T>): T | undefined {
+  let result: T | undefined;
+  let next = iterator.next();
+  while (!next.done) {
+    // biome-ignore lint/suspicious/noDoubleEquals: Consider null as undefined in case that the first value of the iterator is null.
+    if (result == undefined || next.value > result) {
+      result = next.value;
+    }
+    next = iterator.next();
+  }
+  return result;
+}

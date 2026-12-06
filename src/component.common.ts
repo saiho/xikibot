@@ -1,11 +1,13 @@
-import { CH1, CH2, xikibotInstance } from './global';
+import { CH1, CH2, type FULL_SPEED, type LOW_SPEED, xikibotInstance } from './global';
 // biome-ignore lint/suspicious/noImportCycles: I can't find a nice way to avoid the cycle.
 import { updateComponentHistory } from './storage';
-import { addDelayedTrigger, clearTriggers, type Delay } from './trigger';
+import { addDelayedTrigger, clearTrigger, type Delay } from './trigger';
+import { max } from './util';
 
 export type StateType = SwitchState | SwitchExclusive2ChannelState | ButtonState | ShutterState | TemperatureHumiditySensorSate;
 
 export type Channels2Type = typeof CH1 | typeof CH2;
+export type Level2Type = typeof LOW_SPEED | typeof FULL_SPEED;
 
 export interface ComponentInfo {
   /**
@@ -108,44 +110,36 @@ export class SwitchState {
 }
 
 export class SwitchComponent extends Component<SwitchState> {
-  public constructor(info: ComponentInfo) {
+  private readonly ongoingActions = new Set<string /* actionId */>();
+
+  public constructor(info: Readonly<ComponentInfo>) {
     super(info, SwitchState);
   }
 
-  public switchOn(onTime?: Delay): void {
-    xikibotInstance!.emitMessage({ state: 'ON' }, this.name, 'set');
+  public switchOn(actionId: string, onTime?: Delay): void {
+    this.ongoingActions.add(actionId);
+    this.internalSwitchOn();
     if (onTime) {
-      addDelayedTrigger(
-        this.name,
-        () => this.switchOff(),
-        onTime,
-        { keepLatest: true },
-      );
+      this.delayedSwitchOff(actionId, onTime);
     }
     else {
-      clearTriggers(this.name);
+      clearTrigger(this.triggerName(actionId));
     }
   }
 
   public switchOff(): void {
     xikibotInstance!.emitMessage({ state: 'OFF' }, this.name, 'set');
-    clearTriggers(this.name);
-  }
-
-  public delayedSwitchOff(delay: Delay): void {
-    if (this.isSwitchedOff()) {
-      return;
+    for (const actionId of this.ongoingActions) {
+      clearTrigger(this.triggerName(actionId));
     }
-    addDelayedTrigger(
-      this.name,
-      () => this.switchOff(),
-      delay,
-      { keepLatest: true },
-    );
   }
 
-  public switchToggle(): void {
-    xikibotInstance!.emitMessage({ state: 'TOGGLE' }, this.name, 'set');
+  public delayedSwitchOff(actionId: string, delay: Delay): void {
+    addDelayedTrigger(
+      this.triggerName(actionId),
+      () => this.terminateAction(actionId),
+      delay,
+    );
   }
 
   public isSwitchedOn(): boolean {
@@ -155,6 +149,22 @@ export class SwitchComponent extends Component<SwitchState> {
   public isSwitchedOff(): boolean {
     return this.getState().off;
   }
+
+  private internalSwitchOn(): void {
+    xikibotInstance!.emitMessage({ state: 'ON' }, this.name, 'set');
+  }
+
+  private triggerName(actionId: string): string {
+    return this.name + ' / ' + actionId
+  }
+
+  private terminateAction(actionId: string): void {
+    this.ongoingActions.delete(actionId);
+    if (this.ongoingActions.size === 0) {
+      this.switchOff();
+    }
+  }
+
 }
 
 export class SwitchExclusive2ChannelState {
@@ -186,74 +196,82 @@ export class SwitchExclusive2ChannelState {
 
 export class SwitchExclusive2ChannelComponent extends Component<SwitchExclusive2ChannelState> {
   private static readonly PAYLOAD_OFF = { [CH1]: 'OFF', [CH2]: 'OFF' };
-  private readonly levelChannel: Map<number, Channels2Type>;
+  private readonly levelChannel: (Channels2Type | undefined)[] = [];
+  private readonly ongoingActions = new Map<string /* actionId */, Level2Type>();
 
-  public constructor(info: ComponentInfo & { channelLevel: Record<Channels2Type, number> }) {
+  public constructor(info: Readonly<ComponentInfo> & { channelLevel: Readonly<Record<Channels2Type, Level2Type>> }) {
     super(info, SwitchExclusive2ChannelState);
-    this.levelChannel = new Map(Object.entries(info.channelLevel)
-      .sort(([, levelA], [, levelB]) => levelB - levelA) // Reverse order
-      .map(([channel, level]) => [level, channel as Channels2Type]),
-    );
+    for (const [channel, level] of Object.entries(info.channelLevel)) {
+      this.levelChannel[level] = channel as Channels2Type;
+    }
   }
 
-  public switchOn(channel: Channels2Type, onTime?: Delay): void {
-    xikibotInstance!.emitMessage({ ...SwitchExclusive2ChannelComponent.PAYLOAD_OFF, [channel]: 'ON' }, this.name, 'set');
+  public switchOn(level: Level2Type, actionId: string, onTime?: Delay): void {
+    this.ongoingActions.set(actionId, level);
+    this.internalSwitchOn();
     if (onTime) {
-      addDelayedTrigger(
-        this.name,
-        () => this.switchOff(),
-        onTime,
-        { keepLatest: true },
-      );
-    }
-    else {
-      clearTriggers(this.name);
+      this.delayedSwitchOff(actionId, onTime);
+    } else {
+      clearTrigger(this.triggerName(actionId));
     }
   }
 
   public switchOff(): void {
     xikibotInstance!.emitMessage(SwitchExclusive2ChannelComponent.PAYLOAD_OFF, this.name, 'set');
-    clearTriggers(this.name);
+    for (const actionId of this.ongoingActions.keys()) {
+      clearTrigger(this.triggerName(actionId));
+    }
   }
 
-  public delayedSwitchOff(delay: Delay): void {
-    if (this.isSwitchedOff()) {
-      return;
-    }
+  public delayedSwitchOff(actionId: string, delay: Delay): void {
     addDelayedTrigger(
-      this.name,
-      () => this.switchOff(),
+      this.triggerName(actionId),
+      () => this.terminateAction(actionId),
       delay,
-      { keepLatest: true },
     );
   }
 
-  public isSwitchedOn(channel?: Channels2Type): boolean {
-    return channel ? this.getState().isOn(channel) : this.getState().on;
+  public isSwitchedOn(): boolean {
+    return this.getState().on;
   }
 
-  public isSwitchedOff(channel?: Channels2Type): boolean {
-    return channel ? this.getState().isOff(channel) : this.getState().off;
+  public isSwitchedOff(): boolean {
+    return this.getState().off;
   }
 
-  public switchedOnChannel(): Channels2Type | null {
+  public switchedOnLevel(): Level2Type | null {
     const state = this.getState();
-    for (const [, channel] of this.levelChannel) {
-      if (state.isOn(channel)) {
-        return channel;
+    for (let level = this.levelChannel.length - 1; level > 0; level--) {
+      const channel = this.levelChannel[level];
+      if (channel && state.isOn(channel)) {
+        return level as Level2Type;
       }
     }
     return null;
   }
 
-  public switchedOnChannelLevel(): number {
-    const state = this.getState();
-    for (const [level, channel] of this.levelChannel) {
-      if (state.isOn(channel)) {
-        return level;
+  private internalSwitchOn(): void {
+    const level = max(this.ongoingActions.values());
+    if (level) {
+      const channel = this.levelChannel[level];
+      if (channel) {
+        xikibotInstance!.emitMessage({ ...SwitchExclusive2ChannelComponent.PAYLOAD_OFF, [channel]: 'ON' }, this.name, 'set');
       }
     }
-    return 0;
+  }
+
+  private triggerName(actionId: string): string {
+    return this.name + ' / ' + actionId
+  }
+
+  private terminateAction(actionId: string): void {
+    this.ongoingActions.delete(actionId);
+    if (this.ongoingActions.size === 0) {
+      this.switchOff();
+    }
+    else {
+      this.internalSwitchOn();
+    }
   }
 }
 
@@ -283,7 +301,7 @@ export class ButtonState {
 }
 
 export class ButtonComponent extends Component<ButtonState> {
-  public constructor(info: ComponentInfo) {
+  public constructor(info: Readonly<ComponentInfo>) {
     super(info, ButtonState);
   }
 }
@@ -312,7 +330,7 @@ export class ShutterState {
 }
 
 export class ShutterComponent extends Component<ShutterState> {
-  public constructor(info: ComponentInfo) {
+  public constructor(info: Readonly<ComponentInfo>) {
     super(info, ShutterState);
   }
 
@@ -353,7 +371,7 @@ export class TemperatureHumiditySensorSate {
 }
 
 export class TemperatureHumiditySensorComponent extends Component<TemperatureHumiditySensorSate> {
-  public constructor(info: ComponentInfo) {
+  public constructor(info: Readonly<ComponentInfo>) {
     super(info, TemperatureHumiditySensorSate);
   }
 
@@ -365,17 +383,10 @@ export class TemperatureHumiditySensorComponent extends Component<TemperatureHum
 export class SocketState extends SwitchState {
 }
 
-export class SocketComponent extends Component<SocketState> implements SwitchComponent {
-  public constructor(info: ComponentInfo) {
-    super(info, SocketState);
+export class SocketComponent extends SwitchComponent implements Component<SocketState> {
+  public constructor(info: Readonly<ComponentInfo>) {
+    super(info);
   }
-
-  public switchOn = SwitchComponent.prototype.switchOn;
-  public switchOff = SwitchComponent.prototype.switchOff;
-  public delayedSwitchOff = SwitchComponent.prototype.delayedSwitchOff;
-  public switchToggle = SwitchComponent.prototype.switchToggle;
-  public isSwitchedOn = SwitchComponent.prototype.isSwitchedOn;
-  public isSwitchedOff = SwitchComponent.prototype.isSwitchedOff;
 }
 
 export function checkComponents(): Record<string, { presence: ComponentPresence }> {

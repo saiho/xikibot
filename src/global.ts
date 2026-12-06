@@ -19,15 +19,16 @@ export const LOG_NAMESPACE = 'z2m:xikibot';
 
 export const CH1 = 'state_l1';
 export const CH2 = 'state_l2';
-export const FAN_TOILET_DOWNSTAIRS_LOW_SPEED = CH1;
-export const FAN_TOILET_DOWNSTAIRS_FULL_SPEED = CH2;
+export const LOW_SPEED = 1;
+export const FULL_SPEED = 2;
 
+// Give each switch channel status a numeric level.
 // Used to perform conversion of channel to number when storing values in the DB.
-// In case of multiple active channels, the higher level is the one stored in the DB.
+// In case of multiple active channels, the higher level is the one preferred and stored in the DB.
 export const FAN_TOILET_CHANNEL_LEVEL = {
-  [FAN_TOILET_DOWNSTAIRS_LOW_SPEED]: 1,
-  [FAN_TOILET_DOWNSTAIRS_FULL_SPEED]: 2,
-} as const;
+  [CH1]: LOW_SPEED,
+  [CH2]: FULL_SPEED,
+ } as const;
 
 /**
  * Put this outside of xikibot.ts to avoid circular dependencies between xikibot.ts and other modules because bundlers

@@ -165,7 +165,7 @@ export async function storeFanState(...components: (SwitchComponent | SwitchExcl
         level = component.isSwitchedOn() ? 1 : 0;
       }
       else if (component instanceof SwitchExclusive2ChannelComponent) {
-        level = component.switchedOnChannelLevel();
+        level = component.switchedOnLevel() ?? 0;
       }
       else {
         throw new Error(`Invalid Fan component: ${(component as Component).name}`);
