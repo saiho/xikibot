@@ -80,7 +80,7 @@ export class XikibotExtension {
     this.logger.info('Stop XIKIBOT');
   }
 
-  public emitMessage(payload: KeyValue, ...topicParts: string[]) {
+  public emitMessage(payload: KeyValue, ...topicParts: string[]): void {
     this.eventBus.emitMQTTMessage({
       topic: [this.mqttBaseTopic, ...topicParts].join('/'),
       message: JSON.stringify(payload),
