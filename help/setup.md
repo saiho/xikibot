@@ -186,12 +186,12 @@ mcedit /boot/armbianEnv.txt
 
 Do not use the version of Node.js shipped with Debian. Better, use the [official distribution](https://github.com/nodesource/distributions/blob/master/DEV_README.md#debian-and-ubuntu-based-distributions).
 
-The Xikibot Extension requires Node 24.
+The Xikibot Extension requires Node 26.
 
 Run in the Orange Pi as root:
 
 ```sh
-curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+curl -fsSL https://deb.nodesource.com/setup_26.x | sudo -E bash -
 apt install nodejs
 npm uninstall -g corepack # Prevent automatic installation of pnpm when executing zigbee2mqtt/update.sh if not found in the PATH
 ```
