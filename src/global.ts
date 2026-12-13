@@ -4,6 +4,8 @@ export const ON_CHANGE_NORMAL_DEBOUNCE_TIME = 2000;
 export const ON_CHANGE_QUICK_DEBOUNCE_TIME = 750;
 export const CLOSE_DB_DEBOUNCE_TIME = 5000;
 
+export const SEMI_QUIET_SINCE = { hour: 21, minute: 0 } as const;
+export const SEMI_QUIET_UNTIL = { hour: 8, minute: 0 } as const;
 export const QUIET_SINCE = { hour: 22, minute: 30 } as const;
 export const QUIET_UNTIL = { hour: 6, minute: 30 } as const;
 

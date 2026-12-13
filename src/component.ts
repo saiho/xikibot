@@ -19,6 +19,8 @@ import {
   ON_CHANGE_QUICK_DEBOUNCE_TIME,
   QUIET_SINCE,
   QUIET_UNTIL,
+  SEMI_QUIET_SINCE,
+  SEMI_QUIET_UNTIL,
 } from './global';
 import { storeFanState, storeTemperatureHumidity } from './storage';
 import { addDelayedTrigger, addScheduledTrigger } from './trigger';
@@ -63,16 +65,19 @@ export function initComponents(): Component[] {
 
   lightToiletDownstairs.onChange = debounce((state: SwitchState) => {
     if (state.on && !isQuietTime()) {
-      fanToiletDownstairs.switchOn(LOW_SPEED, 'light');
+      fanToiletDownstairs.switchOn(isSemiQuietTime() ? LOW_SPEED : FULL_SPEED, 'light');
     }
     else if (state.off) {
-      fanToiletDownstairs.delayedSwitchOff('light', { minutes: 30 });
+      fanToiletDownstairs.delayedSwitchOff('light', { minutes: isSemiQuietTime() ? 30 : 20 });
     }
   }, ON_CHANGE_NORMAL_DEBOUNCE_TIME);
 
   buttonFanToiletDownstairs.onChange = (state: ButtonState) => {
-    if (state.singlePress) {
+    if (state.doublePress) {
       fanToiletDownstairs.switchOn(FULL_SPEED, 'button', { minutes: 30 });
+    }
+    else if (state.singlePress) {
+      fanToiletDownstairs.switchOn(isSemiQuietTime() ? LOW_SPEED : FULL_SPEED, 'button', { minutes: isSemiQuietTime() ? 45 : 30 });
     }
     else if (state.longPress) {
       fanToiletDownstairs.switchOff();
@@ -86,8 +91,8 @@ export function initComponents(): Component[] {
 
   addScheduledTrigger(
     'fanToiletDownstairs [daily]',
-    () => fanToiletDownstairs.switchOn(LOW_SPEED, 'daily', { hours: 8 }),
-    { scheduled: 'atFixedTime', hour: 7, minute: 30 });
+    () => fanToiletDownstairs.switchOn(LOW_SPEED, 'daily', { hours: 4 }),
+    { scheduled: 'atFixedTime', hour: 11, minute: 0 });
 
   lightBathroomUpstairs.onChange = debounce((state: SwitchState) => {
     if (state.on && !isQuietTime()) {
@@ -181,6 +186,12 @@ export function initComponents(): Component[] {
     });
 
   return Component.ALL_COMPONENTS;
+}
+
+function isSemiQuietTime(): boolean {
+  const now = new Date();
+  return (now.getHours() > SEMI_QUIET_SINCE.hour || (now.getHours() === SEMI_QUIET_SINCE.hour && now.getMinutes() >= SEMI_QUIET_SINCE.minute))
+    || (now.getHours() < SEMI_QUIET_UNTIL.hour || (now.getHours() === SEMI_QUIET_UNTIL.hour && now.getMinutes() <= SEMI_QUIET_UNTIL.minute));
 }
 
 function isQuietTime(): boolean {
