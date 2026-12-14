@@ -51,7 +51,11 @@ export function equalDate(date1: Date | string | undefined, date2: Date | string
   return date1.toDateString() === date2.toDateString();
 }
 
-export function equalTime(time1: Date | string | undefined, time2: Date | string | [number, number, number] | undefined): boolean {
+export function equalTime(time1: Date | string | undefined, time2: [number, number, number] | undefined): boolean {
+  return equalTimeIgnoringMs(time1, time2);
+}
+
+export function equalTimeIgnoringMs(time1: Date | string | undefined, time2: Date | string | [number, number, number] | undefined): boolean {
   if (!time1 && !time2) {
     return true;
   }
@@ -71,8 +75,16 @@ export function equalTime(time1: Date | string | undefined, time2: Date | string
   return time1.toTimeString() === time2.toTimeString();
 }
 
+export function equalDateTimeIgnoringMs(date1: Date | string | undefined, date2: Date | string | undefined): boolean {
+  return equalDate(date1, date2) && equalTimeIgnoringMs(date1, date2);
+}
+
 export function isTodayDate(date: Date | string | undefined): boolean {
   return equalDate(date, new Date());
+}
+
+export function sortedBy<T>(elements: T[], key: keyof T): T[] {
+  return elements.toSorted((a, b) => (a[key] > b[key]) ? 1 : (a[key] < b[key]) ? -1 : 0);
 }
 
 export function expectNoErrorLogged(): void {
